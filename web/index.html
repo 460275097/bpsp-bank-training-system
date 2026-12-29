@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商业银行综合业务仿真实训平台（教学模拟）</title>
+<link rel="stylesheet" href="/style.css?v=21.0">
+</head>
+<body>
+
+<div id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">BPSP</div>
+      <div>
+        <b style="font-size:15px">商业银行综合业务仿真实训平台</b>
+        <small>Banking Practice &amp; Simulation Platform · 教学模拟环境</small>
+      </div>
+    </div>
+    <div class="alert info small" style="margin-top:14px">全部客户、账号、卡号与金额均为虚构教学数据，不接入真实银行系统。</div>
+    <form id="loginForm">
+      <div class="field">
+        <label>登录账号</label>
+        <input id="username" autocomplete="username" placeholder="例如 teller01" required>
+      </div>
+      <div class="field">
+        <label>教学环境（班级）</label>
+        <select id="tenantSel"><option value="PUBLIC">公共演示环境</option></select>
+      </div>
+      <div class="field">
+        <label>登录密码</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+      </div>
+      <button class="btn primary" type="submit" id="loginBtn">登录系统</button>
+      <div id="loginErr" class="alert bad small" style="display:none"></div>
+    </form>
+    <div class="login-note">
+      <div>演示账号（点击下方按钮可直接填入；学生/教师首次登录仅顶部提示，不强制弹窗打断）：</div>
+      <div class="demo-accounts">
+        <button class="btn sm" data-u="teller01" data-p="Bank@123">学生·普通柜员</button>
+        <button class="btn sm" data-u="teller02" data-p="Bank@123">学生·综合柜员</button>
+        <button class="btn sm" data-u="account01" data-p="Bank@123">学生·会计</button>
+        <button class="btn sm" data-u="loan01" data-p="Bank@123">学生·客户经理</button>
+        <button class="btn sm" data-u="teacher" data-p="Teach@123">教师</button>
+        <button class="btn sm" data-u="admin" data-p="Admin@123">系统管理员</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout" id="app" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="mark">星河</div>
+      <div><b>仿真实训平台</b><small>教学模拟银行 · v2.1 便携版</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <header class="topbar">
+    <span class="crumb" id="crumb">首页工作台</span>
+    <span class="spacer"></span>
+    <span class="chip" id="chipDay">营业日 —</span>
+    <span class="chip" id="chipBranch">机构 —</span>
+    <span class="avatar" id="avatar">李</span>
+    <span class="small" id="whoami"></span>
+    <button class="btn sm" id="btnPwd">修改密码</button>
+    <button class="btn sm" id="btnLogout">退出</button>
+  </header>
+
+  <main class="main" id="mainWrap"><div id="bannerHost"></div><div id="view"></div></main>
+
+  <footer class="foot">
+    <span id="footOrg">星河模拟银行（教学模拟）</span>
+    <span id="footTeller">柜员 —</span>
+    <span id="footDate">营业日 —</span>
+    <span class="spacer" style="flex:1"></span>
+    <span>系统环境：教学模拟 · 数据仅用于实训</span>
+  </footer>
+</div>
+
+<div id="toastHost" class="toast-host"></div>
+<div id="modalHost"></div>
+
+<script src="/app.js?v=21.0"></script>
+<script src="/voucher_mgmt_ui.js?v=21.0"></script>
+<script src="/v17_ui.js?v=21.0"></script>
+<script src="/v18_ui.js?v=21.0"></script>
+<script src="/v19_ui.js?v=21.0"></script>
+</body>
+</html>

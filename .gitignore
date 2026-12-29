@@ -1,0 +1,32 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# ---- 运行时数据 / 日志 / 测试临时目录 ----
+# 注意：保留 portable_seed/bpsp.db 干净种子库与 app/panel_seed.csv，不忽略 *.db
+/data/
+/tmp/
+*.log
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# ---- PyInstaller 构建中间物（成品 EXE/zip 走 GitHub Releases）----
+/build/
+/dist/
+*.spec.bak
+*.bak_*
+
+# ---- 发布临时副本 ----
+/release_ascii/
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
