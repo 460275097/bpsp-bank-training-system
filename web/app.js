@@ -13,6 +13,7 @@ const pad = (n) => String(n).padStart(2, '0');
 function toast(msg, type = 'ok') {
   const host = $('#toastHost');
   if (!host) return;
+  if (type === 'err' && document.querySelector('.teacher-blocked-modal')) return; // v2.3 教师越权写已由专用引导弹窗说明，不再重复弹错误条
   // 相同文案去重，最多同时保留 4 条，杜绝错误 toast 堆积
   Array.from(host.children).forEach((c) => { if (c.textContent === String(msg)) c.remove(); });
   while (host.children.length >= 4) host.firstChild.remove();
@@ -45,7 +46,17 @@ async function api(path, opts = {}) {
     return text;
   }
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || '请求失败');
+  if (!res.ok) {
+    if (data && data.code === 'TEACHER_WRITE_BLOCKED') {
+      showTeacherBlockedModal(data.error); // v2.3 教师角色硬隔离：友好说明 + 岗位账号引导
+      const blockedErr = new Error(data.error || '教师账号为教学监控视角，不能办理该学生岗位业务');
+      blockedErr.code = 'TEACHER_WRITE_BLOCKED';
+      throw blockedErr;
+    }
+    const apiErr = new Error(data.error || '请求失败');
+    apiErr.code = (data && data.code) || '';
+    throw apiErr;
+  }
   if (init.method !== 'GET' && path !== '/logout') scheduleHelperRefresh(420);
   return data;
 }
@@ -274,6 +285,67 @@ function maybeTeacherMonitorNote() {
   const head = view.querySelector('.page-head');
   if (head && head.nextSibling) view.insertBefore(note, head.nextSibling);
   else view.prepend(note);
+}
+
+/* ---------------- v2.3 教师写操作硬隔离：友好引导弹窗 + 业务按钮收敛（后端为最终闸门） ---------------- */
+function showTeacherBlockedModal(serverMsg) {
+  if (document.querySelector('.teacher-blocked-modal')) return; // 同一屏只保留一个引导弹窗
+  const acc = (u, d) => `<span style="display:block"><b style="color:#1f4e9c">${u}</b>　${d}</span>`;
+  const body = `
+  <div style="line-height:1.7">
+    <div style="text-align:center;font-size:34px;line-height:1;margin:2px 0 8px">🔒</div>
+    <p style="margin:0 0 8px"><b>教师账号为「教学组织 · 学情评价 · 只读业务监控」视角，不能办理学生 / 主管岗位的单笔柜面、客户与信贷业务。</b></p>
+    <p class="small" style="color:#8a5a00;background:#fff7e6;border:1px solid #ffe1a8;border-radius:8px;padding:8px 10px;margin:0 0 10px">${esc(serverMsg || '该操作属于学生岗位业务，教师账号已被后端统一拦截。')}</p>
+    <div style="background:#f6f8fb;border:1px solid #e3e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px">
+      <div style="font-weight:600;margin-bottom:6px">如需课堂演示完整办理流程，请退出后改用对应岗位账号登录（密码均为 <code>Bank@123</code>）：</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px 16px;font-size:13px">
+        ${acc('teller01', '综合柜员：存取款 / 转账 / 凭证 / 现金箱')}
+        ${acc('loan01', '信贷岗：贷款申请 / 审批 / 放款 / 还款')}
+        ${acc('chief01', '会计主管：授权 / 清算 / 日终')}
+        ${acc('risk01', '风险岗：风险扫描 / 预警核查')}
+        ${acc('stu2201001', '学生账号：实训任务 / 测验 / 作业提交')}
+      </div>
+    </div>
+    <p class="small" style="margin:0;color:#6b7280">教师仍可正常使用：布置 / 发布任务、组卷与测验、班级与考勤、成绩调整、学情报告，以及带“教学 · ”前缀的贷款五级分类、拨备、计息、对账、清算、关账等课堂批量演示。</p>
+  </div>`;
+  openModal('教师账号为教学监控视角', body,
+    '<button class="btn primary" data-close>我知道了</button>',
+    (host) => { const m = host.querySelector('.modal'); if (m) m.classList.add('teacher-blocked-modal'); });
+}
+
+// 仅在教师“业务监控”类页面收敛学生单笔办理按钮；教学批量 / 状态筛选 / 只读查看一律豁免，避免误伤
+const TEACHER_BIZ_HIDE_ROUTES = TEACHER_MONITOR_ROUTES;
+const TEACHER_BIZ_SAFE_RE = /(批处理|批量|计提|拨备|计息|结息|利息|对账|清算|清分|锁定|结账|关账|开门|日终|发布|布置|考勤|补考|快照|教学|导出|刷新|查询|搜索|重置|返回|详情|查看|展开|收起|上一页|下一页|全网点|汇总|统计|报表|模板|下载|打印|筛选|全部|记录|已签发|已承兑|已贴现|待承兑|待贴现|已拒绝|已批准|已放款|已还款|已开户|已挂失|已冻结|已销户|待审批|待放款|待还款)/;
+const TEACHER_BIZ_GENERIC_RE = /^(存款|取款|支取|转账|汇款|开户|开卡|还款|放款|批准|审批|拒绝|签发|承兑|贴现|付款|消费|签约|代发|领用|交接|激活|挂失|冻结|解冻|销户|销卡|入库|报名|复核|审核|核查|冲正|出售|止付|核销|缴回|作废)$/;
+const TEACHER_BIZ_SPECIFIC_RE = /(申请贷款|贷款申请|新增贷款|发起贷款|审批通过|确认还款|还款登记|确认放款|发放贷款|批准申请|拒绝申请|签发票据|新增签发|承兑票据|确认承兑|申请贴现|确认贴现|票据付款|发起付款|新增付款|消费记账|新增消费|刷卡消费|代扣签约|新增签约|发起签约|代发工资|新增代发|发起代发|凭证领用|领用凭证|现金交接|交接确认|发起交接|新增交接|提交答卷|交卷|提交作业|开始任务|重做|重新作答|重新开始|卡片激活|激活卡片|凭证入库|入库登记|新建客户|新增客户|客户建档|支票核验|支票校验|开票申请|申请开票|受理结算|信用卡申请|申请信用卡|挂失止付|支票核销|缴回作废|凭证出售|支票出售)/;
+function enhanceTeacherBizUi() {
+  if (!isTeacher()) return;
+  if (!TEACHER_BIZ_HIDE_ROUTES.includes(S.route)) return;
+  if (S.route === 'voucherMgmt') return; // 凭证管理模块自带教师只读横幅与提交入口隐藏，避免全局规则误藏其业务浏览 Tab
+  const view = $('#view');
+  if (!view) return;
+  view.querySelectorAll('button:not([data-t-hidden])').forEach((b) => {
+    const txt = (b.textContent || '').replace(/\s+/g, '');
+    if (!txt || txt.length > 12) return; // 只收敛短动作按钮，避开长文本 / 表格复杂控件
+    if (TEACHER_BIZ_SAFE_RE.test(txt)) return; // 教学批量、状态筛选、通用安全词优先豁免
+    if (TEACHER_BIZ_SPECIFIC_RE.test(txt) || TEACHER_BIZ_GENERIC_RE.test(txt)) {
+      b.dataset.tHidden = '1';
+      b.style.display = 'none';
+    }
+  });
+}
+let _teacherUiObserved = false;
+function ensureTeacherUiObserver() {
+  if (_teacherUiObserved) return;
+  const view = $('#view');
+  if (!view || typeof MutationObserver === 'undefined') return;
+  _teacherUiObserved = true;
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; try { enhanceTeacherBizUi(); } catch (e) { /* 忽略收敛异常 */ } });
+  }).observe(view, { childList: true, subtree: true }); // 只听节点增删；自身改 style/dataset 不触发，避免循环
 }
 
 /* ---------------------------------------------------------------- 登录 */
@@ -530,6 +602,7 @@ async function render() {
   }
   if ($('#crumb')) $('#crumb').textContent = routeTitle(S.route);
   try { enhanceEmptyGuides(); } catch (e) { /* v2.2 引导增强异常不阻塞页面 */ }
+  try { enhanceTeacherBizUi(); ensureTeacherUiObserver(); } catch (e) { /* v2.3 教师按钮收敛异常不阻塞页面 */ }
   renderBanners();
   scheduleHelperRefresh();
   syncShell();

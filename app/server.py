@@ -198,7 +198,7 @@ def run(port=None, open_browser=True):
     srv = _Server(('127.0.0.1', port), Handler)
     url = 'http://127.0.0.1:%d/' % port
     print('=' * 60)
-    print(' 商业银行综合业务仿真实训平台 v2.1（便携版）已启动')
+    print(' 商业银行综合业务仿真实训平台 v2.3（便携版）已启动')
     print(' 访问地址: %s' % url)
     print(' 数据库  : %s' % db.DB_PATH)
     print('=' * 60)

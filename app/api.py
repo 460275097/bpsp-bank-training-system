@@ -33,6 +33,56 @@ class Ctx:
         return self.query.get(key, [default])[0]
 
 
+# ---------------------------------------------------------------- v2.3 教师写操作硬隔离
+# 教师定位 = 教学组织 + 学情评价 + 只读业务监控 + 受控的课堂批量演示；
+# 不得办理学生岗位的单笔客户/柜面业务。采用“默认拒绝 + 显式白名单”，仅对 TEACHER 生效；
+# 学生(STUDENT)与管理员(ADMIN)不受此守卫影响，仍走各模块原有 require 权限体系。
+_TEACHER_WRITE_ALLOW = [
+    r'^/api/logout$', r'^/api/change-password$',
+    r'^/api/teaching/mode$', r'^/api/day/open$',
+    # —— 教学组织与学情评价（教师本职）——
+    r'^/api/tasks$', r'^/api/tasks/assign$',
+    r'^/api/tasks/\d+/publish$', r'^/api/tasks/\d+/update$',
+    r'^/api/score/adjust$', r'^/api/makeup/\d+/allow/\d+$',
+    r'^/api/class/create$', r'^/api/class/\d+/import$',
+    r'^/api/class/\d+/remove/\d+$', r'^/api/class/\d+/attendance$',
+    r'^/api/quiz/questions$', r'^/api/quiz/create$', r'^/api/contest/create$',
+    r'^/api/reports/snapshots$', r'^/api/market/import$',
+    # —— 课堂演示级批量 / 中后台动作（前端带“教学 · ”标识与二次确认）——
+    r'^/api/loans/cob$', r'^/api/loans/provision$',
+    r'^/api/interest/demand$', r'^/api/interest/fixed$',
+    r'^/api/recon/cash$', r'^/api/recon/deposit$',
+    r'^/api/clearing/\d+/clear$', r'^/api/clearing/items/\d+/return$',
+    r'^/api/settle/\d+/clear$', r'^/api/settle/\d+/refund$',
+    r'^/api/gl/opening$', r'^/api/gl/lock$', r'^/api/dayend/close$',
+    # —— v2.3 补充：教学模块写操作（开课包 / 成绩权重 / 学习已读 / 题库导入映射 / 实操评分 / 全景浏览埋点）——
+    r'^/api/v19/packs/apply$', r'^/api/v19/gradebook/weights$', r'^/api/v19/learn/read$',
+    r'^/api/v17/quiz/questions/import$', r'^/api/v17/quiz/map$', r'^/api/v17/practical/grade$',
+    r'^/api/v18/panorama/view$',
+]
+_TEACHER_WRITE_ALLOW_RX = [re.compile(p) for p in _TEACHER_WRITE_ALLOW]
+_TEACHER_BLOCK_MSG = (
+    '教师账号用于教学组织、学情评价与业务监控（只读），不能办理学生岗位的柜面/客户业务'
+    '（如存取款、贷款申请与还款、票据签发贴现、信用卡消费还款、结算签发、定期、代扣、代发、'
+    '现金与凭证交接、KYC/AML 单笔审核，以及学生测验/作业提交等）。请改用对应学生岗位账号体验：'
+    'teller01/teller02 柜员、loan01 客户经理、chief01 会计主管、risk01 风险经理、stu2201001 学生，'
+    '密码均为 Bank@123；日终关账、COB、计提、对账、清算、总账锁定等课堂批量演示，'
+    '仍可使用本页带“教学”标识的按钮。')
+
+
+def teacher_write_guard(method, path, user):
+    if not user or method not in ('POST', 'PUT', 'DELETE', 'PATCH'):
+        return
+    if str(user['role'] or '').upper() != 'TEACHER':
+        return
+    if not path.startswith('/api/'):
+        return
+    for rx in _TEACHER_WRITE_ALLOW_RX:
+        if rx.match(path):
+            return
+    raise BizError(_TEACHER_BLOCK_MSG, 'TEACHER_WRITE_BLOCKED', 403)
+
+
 def dispatch(conn, method, path, query, body, ip, token):
     for m, rx, fn in ROUTES:
         if m != method:
@@ -49,6 +99,7 @@ def dispatch(conn, method, path, query, body, ip, token):
             if body.get('must_change_pw'):
                 pass
         ctx = Ctx(conn, user, query, body, ip)
+        teacher_write_guard(method, path, user)
         return fn(ctx, *mt.groups())
     raise BizError('接口不存在：%s' % path, 'NOT_FOUND', 404)
 
@@ -1407,7 +1458,7 @@ def api_classroom_day_board(ctx):
 @route('GET', r'/api/ping')
 def api_ping(ctx):
     """轻量探活：前端在断线时轮询此接口判断服务是否恢复。"""
-    return {'ok': True, 'app': 'BPSP', 'version': '2.2.0', 'portable': True,
+    return {'ok': True, 'app': 'BPSP', 'version': '2.3.0', 'portable': True,
             'instance': os.environ.get('BPSP_INSTANCE_ID', ''),
             'business_date': core_mod.today()}
 
