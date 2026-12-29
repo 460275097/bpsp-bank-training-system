@@ -1407,7 +1407,7 @@ def api_classroom_day_board(ctx):
 @route('GET', r'/api/ping')
 def api_ping(ctx):
     """轻量探活：前端在断线时轮询此接口判断服务是否恢复。"""
-    return {'ok': True, 'app': 'BPSP', 'version': '2.1.0', 'portable': True,
+    return {'ok': True, 'app': 'BPSP', 'version': '2.2.0', 'portable': True,
             'instance': os.environ.get('BPSP_INSTANCE_ID', ''),
             'business_date': core_mod.today()}
 

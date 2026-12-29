@@ -132,6 +132,150 @@ const isStudentBiz = (me = S.me) => !!(me && ['TELLER', 'TELLER_SUPER', 'ACCOUNT
 const tag = (s, text) => { const m = TAGMAP[s] || ['', s]; return `<span class="tag ${m[0]}">${esc(text || m[1])}</span>`; };
 const METHOD_LABEL = { EQUAL_PAYMENT: '等额本息', EQUAL_PRINCIPAL: '等额本金', INTEREST_ONLY: '按月付息、到期还本' };
 
+/* ===================== v2.2 体验打磨：术语中文化 / 危险二次确认 / 统一空状态引导 ===================== */
+// 补全各业务模块可能直接暴露给学生的英文状态码，统一走 tag() 显示中文
+Object.assign(TAGMAP, {
+  CHECKED_IN: ['info', '已签到'], TAKEN: ['ok', '已领现金箱'], BOX_OPEN: ['ok', '现金箱开启'],
+  CLOSED_BOX: ['', '现金箱已上缴'], DRAFT: ['warn', '草稿'], RUNNING: ['info', '批处理中'],
+  SUCCESS: ['ok', '成功'], DONE: ['ok', '完成'], VOID: ['bad', '已作废'], RETURNED: ['warn', '已退回'],
+  SOLD: ['info', '已出售'], STOP_PAY: ['bad', '挂失止付'], EXPIRED: ['', '已到期'], LOCKED: ['warn', '已锁定'],
+  UNLOCKED: ['', '未锁定'], PERSONAL: ['', '个人客户'], CORPORATE: ['', '对公客户'], CORP: ['', '对公客户'],
+  MALE: ['', '男'], FEMALE: ['', '女'], DEBIT_DIR: ['', '借方'], CREDIT_DIR: ['', '贷方'],
+  WAIT: ['warn', '待处理'], PROCESSING: ['info', '处理中'], CANCELED: ['', '已取消'],
+});
+// 业务码 / 科目号 / 步骤码的中文教学解释（面向学生，避免只看到 9011、DEP_SLIP 等代码）
+const CODE_CN = {
+  '9011': '重要空白凭证（表外科目：只登记凭证份数的收入/付出与结存，不进表内借贷总账）',
+  '9013': '银行承兑汇票表外登记科目',
+  DEPOSIT: '现金存款', WITHDRAW: '现金取款', TRANSFER: '账户转账',
+  DEP_SLIP: '个人存款凭条', WD_SLIP: '个人取款凭条', TRF_VOUCHER: '转账凭证',
+  CASHBOX_TAKE: '领用现金箱', VOUCHER_TAKE: '领用重要空白凭证', CUSTOMER_QUERY: '主动查询客户',
+  PERSONAL: '个人客户', CORPORATE: '对公客户',
+};
+const codeCn = (c) => CODE_CN[c] || c || '—';
+const isTeacher = () => String((S.me && S.me.scope) || '').toUpperCase() === 'TEACHER';
+
+// 统一危险操作二次确认（红色主按钮，返回 Promise<boolean>；表单填写类提交不必使用）
+function confirmDanger(o = {}) {
+  return new Promise((resolve) => {
+    const title = o.title || '请确认操作';
+    const okText = o.okText || '确认执行';
+    const cancelText = o.cancelText || '再想想';
+    const body = `<div class="confirm-danger">
+      <div class="cd-ico">${o.icon || '⚠️'}</div>
+      <div class="cd-text">
+        <div class="cd-title">${esc(title)}</div>
+        <div class="cd-body">${o.html || esc(o.text || '该操作会改变业务数据，请确认是否继续。')}</div>
+        ${o.tip ? `<div class="cd-tip">${esc(o.tip)}</div>` : ''}
+      </div></div>`;
+    openModal(title, body,
+      `<button class="btn" data-cancel>${esc(cancelText)}</button><button class="btn danger" data-ok>${esc(okText)}</button>`,
+      (host, close) => {
+        const done = (v) => { close(); resolve(v); };
+        host.querySelector('[data-cancel]').onclick = () => done(false);
+        host.querySelector('[data-ok]').onclick = () => done(true);
+        host.querySelector('.modal-mask').addEventListener('mousedown', (e) => { if (e.target.classList.contains('modal-mask')) done(false); });
+        setTimeout(() => { const b = host.querySelector('[data-ok]'); if (b) b.focus(); }, 30);
+      });
+  });
+}
+
+// 统一“空业务页”引导组件：一句话说明 + 对应实训任务 E 编号 + 行动按钮
+function guideEmpty(o = {}) {
+  const tasks = (o.tasks || []).map((t) => `<span class="eg-task"><b>${esc(t.code)}</b>${esc(t.label || '')}</span>`).join('');
+  const acts = (o.actions || []).map((a) => `<button class="btn sm ${a.primary ? 'primary' : ''}" onclick="go('${a.route}')">${esc(a.label)}</button>`).join('');
+  return `<div class="empty-guide">
+    <div class="eg-ico">${o.icon || '🧭'}</div>
+    <div class="eg-main">
+      <div class="eg-title">${esc(o.title || '当前还没有业务数据')}</div>
+      ${o.desc ? `<div class="eg-desc">${o.desc}</div>` : ''}
+      ${tasks ? `<div class="eg-tasks"><span class="eg-tl">对应实训任务</span>${tasks}</div>` : ''}
+      ${acts ? `<div class="eg-actions">${acts}</div>` : ''}
+      ${o.tip ? `<div class="eg-tip">${o.tip}</div>` : ''}
+    </div></div>`;
+}
+
+// 按“路由 + 空态文案关键词”把各业务页裸“暂无…”自动升级为引导卡（只扫 #view，不影响弹窗内小空表）
+const GUIDE_RULES = [
+  { routes: ['loans'], test: /暂无贷款记录|暂无在贷贷款/, icon: '¥', title: '还没有贷款业务数据',
+    desc: '贷款完整流程为“申请 → 四眼审批 → 放款 → 还款计划 → 还款 → 逾期五级分类 → 拨备计提”，需客户经理、主管/风险、综合柜员等岗位协作。',
+    tasks: [{ code: 'E09', label: '贷款申请与四眼审批' }, { code: 'E10', label: '放款与还款' }, { code: 'E20', label: '审查审批与担保' }] },
+  { routes: ['txns'], test: /没有符合条件的交易|暂无交易/, icon: '≡', title: '当前条件下还没有交易流水',
+    desc: '完成现金存款、取款、转账等柜面交易后，流水会实时出现在这里；可先放宽上方筛选条件。',
+    tasks: [{ code: 'E03', label: '现金存款' }, { code: 'E04', label: '现金取款' }, { code: 'E05', label: '账户转账' }] },
+  { routes: ['accounting'], test: /暂无记账数据|该科目暂无发生额|本期无收入费用|该期间无/, icon: '∑', title: '该期间还没有记账数据',
+    desc: '会计分录由柜面交易、结息、手续费、日终批处理等业务自动生成；先办理几笔业务或完成日终，再回到会计报表查看。',
+    tasks: [{ code: 'E03', label: '现金存取转' }, { code: 'E07', label: '柜员日终轧账' }] },
+  { routes: ['compliance'], test: /暂无大额\/可疑|今日尚无对账|暂无结息记录/, icon: '⚖', title: '暂无合规 / 对账 / 结息记录',
+    desc: '大额与可疑交易由系统按阈值扫描或在业务中产生；现金/存款对账与季度结息可在本页对应页签手动执行（教学演示）。',
+    tasks: [{ code: 'E11', label: '反洗钱大额可疑核查' }, { code: 'E03', label: '现金存款' }] },
+  { routes: ['trade'], test: /暂无票据|暂无贷记卡|暂无代发批次/, icon: '▣', title: '暂无票据 / 银行卡 / 代发业务',
+    desc: '票据承兑贴现、贷记卡发卡用卡、企业代发工资均为独立实训任务，按任务委托书的岗位与步骤办理后数据会显示在这里。',
+    tasks: [{ code: 'E12', label: '票据承兑与贴现' }, { code: 'E13', label: '贷记卡发卡与用卡' }, { code: 'E14', label: '代理业务与凭证缴回' }] },
+  { routes: ['ops'], test: /暂无交接记录|暂无领用凭证|暂无授权记录|暂无待复核客户/, icon: '⛨', title: '暂无运营内控记录',
+    desc: '尾箱交接、重要空白凭证领用/缴回/作废、5 万元以上大额授权、客户身份识别（KYC）复核都会在此留痕。',
+    tasks: [{ code: 'E01', label: '签到领箱领凭证' }, { code: 'E15', label: '支票出售闭环' }, { code: 'E18', label: '银行卡密码安全' }] },
+  { routes: ['settle'], test: /暂无结算业务|暂无交换批次|暂无定期存单|暂无代扣协议/, icon: '▤', title: '暂无支付结算 / 定期 / 代扣数据',
+    desc: '汇兑结算、票据交换清算、定期存款、代扣协议等业务对应支付结算与代理业务实训，可按任务步骤发起。',
+    tasks: [{ code: 'E28', label: '单位结算账户与支付结算' }, { code: 'E14', label: '代理业务' }] },
+  { routes: ['aging'], test: /暂无在贷业务/, icon: '⏱', title: '暂无贷款，无法分层',
+    desc: '发放贷款并经过到期/逾期后，这里会按未逾期、1–90、91–180、181–360、360 天以上五档统计笔数、余额与占比，并联动五级分类。',
+    tasks: [{ code: 'E10', label: '放款与还款' }, { code: 'E23', label: '贷后检查与不良处置' }] },
+  { routes: ['risk'], test: /暂无预警/, icon: '⚠', title: '暂无风险预警',
+    desc: '可点击右上角“扫描最近交易”按内置阈值（单笔大额现金、单日累计、短时高频等）生成预警，再由风险岗位受理、核查、处置，全过程写审计日志。',
+    tasks: [{ code: 'E11', label: '大额可疑交易核查' }, { code: 'E23', label: '贷后预警处置' }], actions: [] },
+  { routes: ['classroom'], test: /暂无已发布测验|暂无竞赛|暂无不及格记录/, icon: '🎯', title: '这里还没有测验 / 竞赛 / 补考数据',
+    desc: '教师可在本页“题库与测验”页签点击“组卷 / 随机抽题”并发布到班级；学生发布后即可在线作答，系统自动判分并回写任务成绩。',
+    tasks: [], actions: [], tip: '学生侧：请等待老师发布测验，或先到“情景实训 / 实训任务中心”完成其他内容。' },
+  { routes: ['market'], test: /尚未导入数据/, icon: '◔', title: '上市银行面板数据尚未导入',
+    desc: '系统已内置 42 家 A 股上市银行 2007—2025 年面板数据；若此处为空，可由教师/管理员在本页执行一次导入。',
+    tasks: [{ code: 'E08', label: '上市银行同业指标分析' }, { code: 'E26', label: '120 家银行控制变量分析' }] },
+  { routes: ['reports'], test: /尚未生成报表快照/, icon: '📊', title: '尚未生成报表快照',
+    desc: '完成日终轧账与总账试算平衡后，可在本页生成试算平衡表或资产负债/损益报表快照，快照冻结存档、不受后续账务影响。',
+    tasks: [{ code: 'E07', label: '柜员日终轧账' }] },
+];
+
+function enhanceEmptyGuides() {
+  const view = $('#view');
+  if (!view) return;
+  const route = S.route;
+  const fired = new Set(); // v2.2 同一引导规则在同一页只渲染一次，避免多个空表出现重复引导卡
+  Array.from(view.querySelectorAll('.empty')).forEach((el) => {
+    if (el.closest('.empty-guide')) return;
+    const txt = el.textContent || '';
+    for (let ri = 0; ri < GUIDE_RULES.length; ri++) {
+      const rule = GUIDE_RULES[ri];
+      if (fired.has(ri)) continue;
+      if (rule.routes && !rule.routes.includes(route)) continue;
+      if (rule.test && !rule.test.test(txt)) continue;
+      const acts = rule.actions || (isTeacher() ? [
+        { route: 'teacher', label: '去布置任务', primary: true },
+        { route: 'gradebook', label: '开课包与成绩册' },
+      ] : [
+        { route: 'tasks', label: '去实训任务', primary: true },
+        { route: 'learn', label: '去学习中心' },
+      ]);
+      el.outerHTML = guideEmpty({ ...rule, actions: acts });
+      fired.add(ri);
+      break;
+    }
+  });
+  maybeTeacherMonitorNote();
+}
+
+const TEACHER_MONITOR_ROUTES = ['loans', 'trade', 'settle', 'compliance', 'ops', 'aging', 'risk', 'txns', 'voucherMgmt'];
+function maybeTeacherMonitorNote() {
+  if (!isTeacher() || !TEACHER_MONITOR_ROUTES.includes(S.route)) return;
+  const view = $('#view');
+  if (!view || view.querySelector('.teacher-monitor-note')) return;
+  const note = document.createElement('div');
+  note.className = 'alert info teacher-monitor-note mt14';
+  note.innerHTML = '👩‍🏫 <b>教师只读监控视角：</b>本页用于查看全班业务，批处理类按钮仅用于课堂教学演示；学生柜面办理请由学生 / 主管岗位账号操作，避免污染演示数据。';
+  const head = view.querySelector('.page-head');
+  if (head && head.nextSibling) view.insertBefore(note, head.nextSibling);
+  else view.prepend(note);
+}
+
 /* ---------------------------------------------------------------- 登录 */
 function showLogin() {
   S.me = null; S.helperData = null;
@@ -385,6 +529,7 @@ async function render() {
     view.innerHTML = `<div class="alert bad">页面加载失败：${esc(e.message)}</div>`;
   }
   if ($('#crumb')) $('#crumb').textContent = routeTitle(S.route);
+  try { enhanceEmptyGuides(); } catch (e) { /* v2.2 引导增强异常不阻塞页面 */ }
   renderBanners();
   scheduleHelperRefresh();
   syncShell();
@@ -1455,6 +1600,9 @@ PAGES.dayend = async (view) => {
     finally { btn.disabled = false; }
   };
   $('#btnClose').onclick = async () => {
+    if (!await confirmDanger({ title: '确认日终结账', okText: '确认结账', icon: '🔒',
+      text: '结账后今日柜面交易将被冻结：学生本人“班后结账”仅影响本人；若当前为全网点结账，则本网点所有学生今天都不能再办理业务，直到老师开启下一营业日。',
+      tip: '请确认现金箱、重要空白凭证与账务已核对平衡；未完成轧账前不要提前结账。' })) return;
     const btn = $('#btnClose');
     btn.disabled = true;
     try {
@@ -2529,7 +2677,11 @@ PAGES.admin = async (view) => {
     <div class="alert info small mt14">参数修改立即生效并记录审计日志；利率、手续费均为教学参数，不代表银行实际挂牌水平。</div>`;
   view.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { S._adm = b.dataset.t; render(); }; });
   view.querySelectorAll('[data-user]').forEach((b) => {
-    b.onclick = async () => { try { await api(`/admin/users/${b.dataset.user}/status`, { method: 'POST', body: { status: b.dataset.st } }); toast('已更新'); render(); } catch (e) { toast(e.message, 'err'); } };
+    b.onclick = async () => {
+      const act = /DIS|STOP|INACTIVE|LOCK/i.test(b.dataset.st || '') ? '停用' : '启用';
+      if (!await confirmDanger({ title: `确认${act}该账号`, okText: `确认${act}`, text: `${act}后该账号${act === '停用' ? '将无法登录系统，已有教学记录仍保留' : '可恢复正常登录'}。` })) return;
+      try { await api(`/admin/users/${b.dataset.user}/status`, { method: 'POST', body: { status: b.dataset.st } }); toast('已更新'); render(); } catch (e) { toast(e.message, 'err'); }
+    };
   });
   view.querySelectorAll('[data-pk]').forEach((inp) => {
     inp.onchange = async () => {
@@ -2554,13 +2706,50 @@ PAGES.help = async (view) => {
   const d = await api('/help');
   view.innerHTML = `<div class="page-head"><div><h1>帮助与知识库</h1><div class="sub">业务流程、会计处理、评分规则与教学边界说明</div></div></div>
     ${d.sections.map((s) => `<div class="card mt14"><div class="hd"><h3>${esc(s.title)}</h3></div>
-      <div class="bd" style="line-height:1.9">${esc(s.body)}</div></div>`).join('')}`;
+      <div class="bd" style="line-height:1.9">${esc(s.body)}</div></div>`).join('')}
+    <div class="card mt14"><div class="hd"><h3>术语、状态与教学口径速查（v2.2）</h3></div><div class="bd glossary">
+      <h4>一、表外科目与重要空白凭证</h4>
+      <ul>
+        <li><code>9011 重要空白凭证</code>：表外科目，只登记支票、存单、银行卡等凭证的份数（收入 / 付出 / 结存），不进入表内借贷总账；凭证出售、作废、缴回都会登记。</li>
+        <li><code>9013</code>：银行承兑汇票等表外业务的登记科目。</li>
+        <li>“表外”指不在资产负债表内核算，不等于“不重要”：凭证实物与或有负债仍需账实相符、双人管理。</li>
+      </ul>
+      <h4>二、营业准备、日终与 COB</h4>
+      <ul>
+        <li><b>签到 / 领箱</b>：柜员上班先签到，再领用现金箱与重要空白凭证（对应 E01）。</li>
+        <li><b>轧账</b>：核对本人现金、凭证、交易笔数与系统记录是否一致（对应 E07）。</li>
+        <li><b>日终结账</b>：冻结当日柜面交易；学生可做“本人班后结账”，教师可做“全网点结账”并开启下一营业日。</li>
+        <li><b>COB（日终批量）</b>：系统批量完成逾期更新、五级分类、结息、拨备计提等处理。</li>
+        <li><b>冲正</b>：对已记账的错误交易做反向分录更正，必须填写原因并写入审计日志，不能直接删除记录。</li>
+      </ul>
+      <h4>三、信贷与风险</h4>
+      <ul>
+        <li><b>四眼原则</b>：贷款申请、审批、放款由不同岗位 / 人员完成（客户经理 → 主管 / 风险 → 综合柜员），不能一人全流程包办（E09 / E10 / E20）。</li>
+        <li><b>五级分类</b>：正常、关注、次级、可疑、损失；后三类合称为不良贷款。</li>
+        <li><b>拨备</b>：按贷款风险分类与比例预估可能损失而计提的风险准备金，计入当期损益。</li>
+        <li><b>逾期分层</b>：按逾期天数分档统计（未逾期、1–90、91–180、181–360、360 天以上）。</li>
+        <li><b>KYC</b>：了解你的客户；开户与大额业务须完成身份识别与尽职调查（E02 / E22）。</li>
+      </ul>
+      <h4>四、支付结算、票据与授权</h4>
+      <ul>
+        <li><b>票据交换 / 清算</b>：多家银行间代收代付票据集中交换，应收应付差额通过“1011 清算资金往来”等科目清算。</li>
+        <li><b>退票</b>：因付款人账户余额不足、印鉴不符等原因，交换票据被退回。</li>
+        <li><b>支票出售闭环</b>：出售时计收工本费并登记表外付出；取消出售需双人授权、退费并退回库存（E15）。</li>
+        <li><b>授权</b>：5 万元以上大额现金、凭证作废、取消出售等业务需会计主管双人授权。</li>
+      </ul>
+      <h4>五、角色与教学口径</h4>
+      <ul>
+        <li>学生岗位：普通 / 综合柜员、会计、会计主管、客户经理、风险经理、支行行长；教师负责布置任务、组卷、评分、开课包与教学监控。</li>
+        <li>教师在“业务监控”类页面为只读监控视角，批处理按钮仅用于课堂教学演示；学生办理类操作请使用学生 / 主管岗位账号。</li>
+        <li>本平台全部客户、账号、卡号、金额与机构均为虚构教学数据，不接入真实银行系统。</li>
+      </ul>
+    </div></div>`;
 };
 
 /* ---------------------------------------------------------------- 贷款业务（v1.1） */
 PAGES.loans = async (view) => {
   const [pf, list] = await Promise.all([api('/loans/portfolio'), api('/loans?size=50')]);
-  const canApply = canPerm('loan.apply');
+  const canApply = canPerm('loan.apply') && !isTeacher(); // v2.2 教师为只读监控视角，不办理学生贷款申请
   const canProv = canPerm('loan.provision');
   const canCob = canPerm('loan.classify') || canPerm('loan.provision');
   view.innerHTML = `
@@ -2568,8 +2757,8 @@ PAGES.loans = async (view) => {
       <div class="sub">申请 → 审批（四眼原则）→ 放款 → 还款计划 → 还款 → 逾期五级分类 → 拨备计提</div></div>
       <div class="flex">
         ${canApply ? '<button class="btn primary" id="btnApply">＋ 新建贷款申请</button>' : ''}
-        ${canCob ? '<button class="btn" id="btnCob">逾期批处理</button>' : ''}
-        ${canProv ? '<button class="btn" id="btnProv">计提拨备</button>' : ''}
+        ${canCob ? `<button class="btn" id="btnCob">${isTeacher() ? '教学 · ' : ''}逾期批处理</button>` : ''}
+        ${canProv ? `<button class="btn" id="btnProv">${isTeacher() ? '教学 · ' : ''}计提拨备</button>` : ''}
         <a class="btn" href="/api/loans/export.csv" target="_blank">导出贷款台账</a>
       </div></div>
     ${(!canApply && String(S.me.scope || 'STUDENT').toUpperCase() === 'STUDENT') ? `
@@ -2605,6 +2794,7 @@ PAGES.loans = async (view) => {
   const btnC = $('#btnCob');
   if (btnC) btnC.onclick = async () => {
     try {
+      if (!await confirmDanger({ title: '逾期批量分类（COB）', okText: '执行批处理', icon: '🌙', text: '将重新计算逾期天数，并对全部贷款进行五级分类批量调整，结果写入台账并影响全班演示数据。', tip: isTeacher() ? '教师视角：此按钮仅用于课堂教学演示批处理。' : '该操作通常由风险 / 综合岗位在日终前后执行。' })) return;
       const r = await api('/loans/cob', { method: 'POST', body: {} });
       toast(`逾期批处理完成：更新 ${r.changed.length} 笔`);
       render();
@@ -2613,6 +2803,7 @@ PAGES.loans = async (view) => {
   const btnP = $('#btnProv');
   if (btnP) btnP.onclick = async () => {
     try {
+      if (!await confirmDanger({ title: '计提贷款损失拨备', okText: '确认计提', icon: '📒', text: '将按五级分类对应的计提比例批量计算拨备差额，并生成相关会计分录。', tip: isTeacher() ? '教师视角：此按钮仅用于课堂教学演示。' : '建议在五级分类完成后执行，结果会影响利润与资产负债表。' })) return;
       const r = await api('/loans/provision', { method: 'POST', body: {} });
       toast(`拨备计提完成，差额 ${money(r.total_delta)} 元`);
       render();
@@ -2883,6 +3074,7 @@ async function paintInterest(host) {
   };
   const bC = $('#inCob'); if (bC) bC.onclick = async () => {
     try {
+      if (!await confirmDanger({ title: '执行日终批量（COB）', okText: '执行 COB 批处理', icon: '🌙', text: '将批量执行逾期更新与五级分类、活期 / 定期结息、拨备差额计提等日终处理，结果写入账务并影响全班演示数据。', tip: '教学演示可重复执行；正式实训请在日终轧账核对后执行。' })) return;
       const r = await api('/dayend/cob', { method: 'POST', body: {} });
       $('#inMsg').innerHTML = `<div class="alert ok">COB 完成：逾期更新 ${r.overdue_changed.length} 笔，活期结息 ${r.interest_posted} 户（${money(r.interest_total)} 元），定期到期 ${r.fixed_settled} 户，拨备差额 ${money(r.provision_delta)} 元</div>`;
       await reload();
@@ -3521,6 +3713,7 @@ async function openSettlement(id) {
       catch (e) { toast(e.message, 'err'); }
     };
     if ($('#sRefund', host)) $('#sRefund', host).onclick = async () => {
+      if (!await confirmDanger({ title: '结算业务未用退回', okText: '确认退回', icon: '↩️', text: '将把该笔结算资金退回付款人原账户，并登记退回原因“未用退回”，该操作会生成反向账务记录。' })) return;
       try { await api(`/settle/${id}/refund`, { method: 'POST', body: { reason: '未用退回' } }); toast('已退回原账户'); close(); openSettlement(id); render(); }
       catch (e) { toast(e.message, 'err'); }
     };
@@ -3560,6 +3753,7 @@ async function paintClearing(host) {
       ${canPerm('clearing.clear') ? '' : '<span class="muted small">需会计主管权限 clearing.clear</span>'}</div></div>` : ''}`;
   host.querySelectorAll('[data-batch]').forEach((b) => { b.onclick = () => openClearing(b.dataset.batch); });
   host.querySelectorAll('[data-ret]').forEach((b) => { b.onclick = async () => {
+    if (!await confirmDanger({ title: '确认退票', okText: '确认退票', icon: '↩️', text: '将以“付款人账户余额不足”为由退回该交换票据条目，并登记退票记录。' })) return;
     try { await api('/clearing/items/' + b.dataset.ret + '/return', { method: 'POST', body: { reason: '付款人账户余额不足' } }); toast('已退票'); render(); }
     catch (e) { toast(e.message, 'err'); }
   }; });
@@ -3579,6 +3773,7 @@ async function paintClearing(host) {
     };
   });
   if ($('#btnClear') && canPerm('clearing.clear')) $('#btnClear').onclick = async () => {
+    if (!await confirmDanger({ title: '执行票据交换清算', okText: '确认清算', icon: '🏦', text: '将按交换批次汇总应收 / 应付差额，净额记入“1011 清算资金往来”；清算完成后该批次不能再录入交换条目。' })) return;
     try { const r = await api('/clearing/' + cur.id + '/clear', { method: 'POST', body: {} }); toast('清算完成，差额 ' + r.net + ' 元'); render(); }
     catch (e) { toast(e.message, 'err'); }
   };
@@ -3827,6 +4022,7 @@ async function paintClass(host) {
   ], sum.items, { empty: '暂无考勤记录' })}</div></div>`;
   host.querySelectorAll('[data-cid]').forEach((b) => { b.onclick = () => { S._cid = Number(b.dataset.cid); render(); }; });
   host.querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => {
+    if (!await confirmDanger({ title: '将学生移出班级？', okText: '确认移出', icon: '👥', text: '移出后该学生不再属于本班级、不再接收本班任务与测验；学生账号和已有成绩记录仍保留，可重新导入或加回。' })) return;
     try { await api(`/class/${cid}/remove/${b.dataset.del}`, { method: 'POST', body: {} }); toast('已移出班级'); render(); }
     catch (e) { toast(e.message, 'err'); }
   }; });
@@ -4270,6 +4466,7 @@ async function paintGlOpening(host) {
     <div id="glOpenTbl">${glOpeningTable(d.items, canEdit)}</div>`;
   $('#glLock').onclick = async () => {
     try {
+      if (!await confirmDanger({ title: d.locked ? '解除期初余额锁定？' : '锁定期初余额？', okText: d.locked ? '确认解锁' : '确认锁定', icon: '📚', text: d.locked ? '解锁后可重新编辑各科目期初余额，改动会影响后续试算平衡与报表。' : '锁定后期初余额作为本期总账基准，可防止误改；确需调整可再次解锁。' })) return;
       await api('/gl/lock', { method: 'POST', body: { locked: !d.locked } });
       toast(d.locked ? '已解除锁定' : '已锁定期初余额'); render();
     } catch (e) { toast(e.message, 'err'); }
@@ -4694,7 +4891,9 @@ PAGES.tenants = async (view) => {
   ], d.items, { empty: '暂无独立教学环境，所有教学均在公共演示库中进行' })}</div></div>`;
   view.querySelectorAll('[data-tenant]').forEach((b) => {
     b.onclick = async () => {
-      try { await api(`/tenants/${b.dataset.tenant}/toggle`, { method: 'POST', body: {} }); toast('已切换'); render(); }
+      const act = (b.textContent || '').trim() || '切换';
+      if (!await confirmDanger({ title: `确认${act}该教学环境`, okText: `确认${act}`, icon: '🏫', text: act === '停用' ? '停用后该独立环境的师生将无法登录；环境与数据完整保留，可随时重新启用。' : '启用后该教学环境恢复登录；本操作只改变环境启用状态，不删除任何数据。' })) return;
+      try { await api(`/tenants/${b.dataset.tenant}/toggle`, { method: 'POST', body: {} }); toast('操作成功'); render(); }
       catch (e) { toast(e.message, 'err'); }
     };
   });
