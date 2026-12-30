@@ -8,6 +8,7 @@ import urllib.parse
 from . import db, engine, market, loan, compliance, trade, ops, teach as teach_mod, settle, retail, classroom, reports, gl, risk, tenant
 from . import voucher_mgmt
 from . import exam_v24
+from . import p0_v24
 from . import core as core_mod
 from .core import (SESSIONS, BizError, audit, can, get_user, login, logout, money, oplog,
                    param, perms_of, require, today, yuan, branch_day)
@@ -1750,3 +1751,6 @@ _v19.register(ROUTES)
 
 from . import v20 as _v20  # noqa: E402
 _v20.register(ROUTES)
+
+# v2.4 P0 柜面新业务中心（存款证明/存款新品种/信用卡/缴费/投诉/账户/提前支取）
+p0_v24.register(ROUTES)

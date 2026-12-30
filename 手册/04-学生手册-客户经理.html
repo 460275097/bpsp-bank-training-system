@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>学生操作手册（四）客户经理 · BPSP v2.4.0</title>
+<style>
+:root{--brand:#b45309;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1f2937;background:#f1f5f9;line-height:1.75;font-size:15px}
+a{color:var(--brand);text-decoration:none}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.toc{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;background:#0f172a;color:#cbd5e1;padding:18px 14px;font-size:13px}
+nav.toc .brand{color:#fff;font-weight:800;font-size:15px;line-height:1.4;margin-bottom:4px}
+nav.toc .ver{color:#7dd3fc;font-size:12px;margin-bottom:14px}
+nav.toc a{display:block;color:#cbd5e1;padding:5px 9px;border-radius:7px;margin:1px 0}
+nav.toc a:hover{background:#1e293b;color:#fff}
+main{flex:1;min-width:0;background:#fff;margin:0 22px 60px;padding:0 46px 60px;border-radius:0 0 16px 16px;box-shadow:0 4px 24px rgba(15,23,42,.08)}
+.cover{background:linear-gradient(135deg,#b45309,#1e3a8a);color:#fff;margin:0 -46px 30px;padding:54px 46px 40px;border-radius:0 0 18px 18px}
+.cover .kicker{font-size:13px;letter-spacing:2px;opacity:.85}
+.cover h1{margin:10px 0 8px;font-size:32px;line-height:1.3}
+.cover .sub{font-size:15px;opacity:.92;margin-bottom:22px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.cover .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:999px;font-size:13px}
+h2{font-size:22px;color:var(--brand);border-left:6px solid var(--brand);padding-left:12px;margin:38px 0 14px;scroll-margin-top:14px}
+h3{font-size:17.5px;color:#0f172a;margin:26px 0 10px;padding-bottom:5px;border-bottom:1px dashed #e2e8f0}
+h4{font-size:15.5px;color:#334155;margin:18px 0 8px}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:26px}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.6px;background:#fff}
+th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#334155;font-weight:700}
+tbody tr:nth-child(even){background:#f8fafc}
+code{background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:5px;font-family:Consolas,Menlo,monospace;font-size:12.8px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+blockquote{margin:14px 0;padding:10px 16px;background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;border-radius:0 8px 8px 0;font-size:13.8px}
+hr{border:none;border-top:1px solid #e2e8f0;margin:26px 0}
+strong{color:#0f172a}
+.totop{position:fixed;right:26px;bottom:26px;background:var(--brand);color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer;font-size:18px}
+@media(max-width:960px){nav.toc{display:none}main{margin:0 10px 40px;padding:0 18px 40px}.cover{margin:0 -18px 24px;padding:38px 22px 30px}.cover h1{font-size:24px}}
+@media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
+</style></head>
+<body><div class="layout">
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<div class="ver">学生 · 客户经理</div>
+<a href="index.html">📚 返回手册总目录</a>
+<a href="#sec1">第一章　角色定位与手册用法</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　客户营销、KYC 与尽职调查</a><a href="#sec4">第四章　贷款全流程（E09 / E19）</a><a href="#sec5">第五章　v2.4 新业务的客户经理场景（p0center）</a><a href="#sec6">第六章　E35 信贷担保进阶（v2.5 预览，主考岗位）</a><a href="#sec7">第七章　E36 外汇理财与对公中台拓展（v3.0 预览，主考岗位）</a><a href="#sec8">第八章　票据、结算与信用卡综合营销</a><a href="#sec9">第九章　学习、测评与成绩</a><a href="#sec10">第十章　常见问题</a><a href="#sec11">附录　速查</a>
+</nav>
+<main>
+<section class="cover">
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<h1>学生操作手册（四）客户经理</h1>
+<div class="sub">客户尽调、贷款全流程与 E35/E36 拓展任务主考</div>
+<div class="meta"><span>适用身份：学生 · 客户经理</span><span>演示账号：loan01 / Bank@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+</section>
+<h2 id="sec1">第一章　角色定位与手册用法</h2>
+<p>客户经理学生（演示账号 <code>loan01</code>，姓名“孙经理”，密码 <code>Bank@123</code>）面向<strong>客户营销、尽职调查、贷款全流程、信用卡与结算产品营销、投诉协同处理</strong>，并承担 v2.4 中<strong>信贷担保进阶（E35）与外汇理财/对公中台拓展（E36）</strong>两类拓展任务的主考角色。</p>
+<ul><li>适用版本 <strong>v2.4.0</strong>（<code>?v=24.0</code>），手册日期 2026-12-30。</li><li>与柜员分工：柜员负责柜面交易与账务，客户经理负责客户关系、受理调查、授信方案与贷后；大额授权由 <code>chief01</code>，风险规则与处置由 <code>risk01</code>，教师负责批量演示与评分复核。</li><li>本手册按“入口 → 前置 → 步骤 → 结果 → 常见错误 → 考核”编写，可独立使用。</li></ul>
+<blockquote>客户、企业、授信与财务数据均为虚构脱敏教学数据，不构成真实信贷、投资建议。</blockquote>
+<h2 id="sec2">第二章　登录、界面与功能地图</h2>
+<h3>2.1 登录</h3>
+<ol><li>启动 <code>BPSP-v2.4-portable.exe</code>，浏览器打开登录页（地址以 <code>data\启动日志.txt</code> 为准）。</li><li>账号 <code>loan01</code>，密码 <code>Bank@123</code>；班级库在“教学环境”选择。</li><li>涉及柜面扣款/还款交易密码时用 <code>111111</code>。</li></ol>
+<h3>2.2 客户经理功能地图</h3>
+<table><thead><tr><th>分组</th><th>菜单（路由）</th><th>客户经理主要工作</th><th>考核</th></tr></thead><tbody><tr><td>我的实训</td><td>首页 <code>dashboard</code></td><td>待办、任务进度、引导卡</td><td>—</td></tr><tr><td>我的实训</td><td>任务中心 <code>tasks</code></td><td>开始/提交 E01–E36，重点 E09/E19/E35/E36</td><td>E 码</td></tr><tr><td>我的实训</td><td>情景实训 <code>scenarios</code></td><td>营销、信贷、担保、外汇理财类情景</td><td>情景分</td></tr><tr><td>我的实训</td><td>学习中心 <code>learn</code>/手册 <code>handbook</code></td><td>26 章，重点 17–26 章</td><td>LEARN_*</td></tr><tr><td>我的实训</td><td>班级测验与竞赛 <code>classroom</code></td><td>测验、竞赛、主观题（简答/分录）</td><td>测验</td></tr><tr><td>我的实训</td><td><strong>尽调审查工作台 <code>practical</code></strong></td><td><strong>受理/完成尽职调查与审查任务（核心）</strong></td><td>尽调</td></tr><tr><td>柜面业务</td><td>客户管理 <code>customers</code></td><td>个人/对公客户建立、查询、画像（主动打开详情才计分）</td><td>营销</td></tr><tr><td>柜面业务</td><td>账户管理 <code>accounts</code></td><td>协助开户、账户状态与产品签约</td><td>开户</td></tr><tr><td>柜面业务</td><td>贷款业务 <code>loans</code></td><td><strong>贷款申请、调查、录入、放款、还款、贷后</strong></td><td>E09/E19</td></tr><tr><td>柜面业务</td><td>票据与信用卡 <code>trade</code></td><td>票据、信用卡申请/调额/分期/争议的营销与受理</td><td>卡/票据</td></tr><tr><td>柜面业务</td><td>支付结算 <code>settle</code></td><td>结算产品、代发代扣、对公结算营销</td><td>结算</td></tr><tr><td>柜面业务</td><td>交易流水 <code>txns</code></td><td>客户交易与还款流水查询</td><td>贷后</td></tr><tr><td>柜面业务</td><td><strong>🆕 新业务中心 <code>p0center</code></strong></td><td>信用卡分期/争议/调额、投诉协同、证明/存单营销、缴费</td><td>E31–E33</td></tr><tr><td>账务与查询</td><td>贷款逾期分层 <code>aging</code></td><td>逾期账龄、催收名单</td><td>贷后</td></tr><tr><td>账务与查询</td><td>风险预警中心 <code>risk</code></td><td>查看预警、配合风险经理处置</td><td>风险协同</td></tr><tr><td>账务与查询</td><td>合规与对账 <code>compliance</code></td><td>客户身份与反洗钱信息核对</td><td>合规</td></tr><tr><td>学习与拓展</td><td>上市银行分析 <code>market</code></td><td>42 家行面板，用于行业与客户分析</td><td>科研</td></tr><tr><td>学习与拓展</td><td>行业全景 <code>panorama</code></td><td>120 家样本、18 项指标</td><td>科研</td></tr></tbody></table>
+<blockquote>教师账号不能办理单笔业务；若你在 <code>loan01</code> 下仍遇到 403/<code>READ_ONLY_ROLE</code>，说明该动作属主管/风险/教师权限，请换对应账号。</blockquote>
+<h2 id="sec3">第三章　客户营销、KYC 与尽职调查</h2>
+<h3>3.1 客户建立与查询</h3>
+<ol><li>「客户管理」新建个人或单位客户，录入证件、联系方式、职业/行业等必填信息；<strong>主动搜索并打开客户详情</strong>才触发查询类评分。</li><li>在客户详情查看账户、贷款、信用卡、持有产品与交易画像，识别交叉营销机会（如代发工资客户→信用卡/消费贷；商户→收款码/对公结算/协定存款）。</li></ol>
+<h3>3.2 KYC 与适当性</h3>
+<ul><li>完善客户身份信息、受益所有人（对公）、风险承受能力；理财/投资类产品必须先做风险测评并匹配产品风险等级（见第 24 章与情景 <code>SC-WEALTH</code>）。</li><li>反洗钱名单匹配异常时在「合规与对账」核对并按提示上报，不得引导客户规避。</li></ul>
+<h3>3.3 尽调审查工作台 <code>practical</code></h3>
+<ol><li>进入「尽调审查工作台」，查看分配给本人的尽调/审查任务（贷款、开户、大额业务等）。</li><li>按模板填写客户经营/收入、资金用途、还款来源、担保情况、风险点与调查结论，上传/勾选教学材料。</li><li>提交后进入审查/审批流；退回的任务按意见补充后重新提交。尽调质量与完整性计入任务评分。</li></ol>
+<h2 id="sec4">第四章　贷款全流程（E09 / E19）</h2>
+<h3>4.1 业务流程</h3>
+<ol><li><strong>受理申请</strong>：在「贷款业务 <code>loans</code>」新建贷款申请，选择客户、产品（个人消费/经营、对公流贷/固贷等）、金额、期限、利率与还款方式。</li><li><strong>尽职调查</strong>：在 <code>practical</code> 完成调查与报告，核实用途、收入/现金流、担保抵押。</li><li><strong>录入与提交审批</strong>：完善申请要素后提交，按金额/权限流转 <code>chief01</code> 或教师审批。</li><li><strong>审批与放款</strong>：审批通过后办理放款，贷款资金转入指定账户，生成借据与还款计划；驳回则记录原因并告知客户。</li><li><strong>贷后与还款</strong>：在贷款模块查看还款计划，办理正常还款、提前还款、逾期催收；在「逾期分层 <code>aging</code>」查看 M0/M1/M2 等账龄。</li><li><strong>五级分类与拨备</strong>：教师可用“教学 · 逾期批处理（COB）”“教学 · 计提拨备”做课堂批量演示；客户经理负责分类初判与催收材料。</li></ol>
+<h3>4.2 常见错误</h3>
+<ul><li>未建客户/账户先申请贷款；金额期限与产品规则不符；未完成尽调即提交；放款账户状态异常；还款金额与计划不符；逾期后未在贷后模块登记催收。</li></ul>
+<h2 id="sec5">第五章　v2.4 新业务的客户经理场景（p0center）</h2>
+<p>入口：柜面业务 → 🆕 v2.4 柜面新业务中心。客户经理可办理/协同以下业务，关键动作在聚焦任务下自动评分（E31–E33）。</p>
+<h3>5.1 信用卡分期、争议与调额（E32，营销重点）</h3>
+<ul><li><strong>账单分期 <code>INSTALL</code></strong>：对大额账单客户主动营销分期，选金额与期数（3/6/12/24），说明每期本金+手续费与总成本；提交生成还款计划，逐期「还一期」。</li><li><strong>交易争议 <code>DISPUTE</code></strong>：协助客户就可疑交易登记争议（交易号、金额、原因、证据），跟进调查，处理结果为拒付/退回（CHARGEBACK）或驳回（REJECT），全程留痕。</li><li><strong>额度调整 <code>LIMIT</code></strong>：受理客户提额申请，录入当前额度、申请额度、月收入与理由，提交审批（APPROVE/REJECT）；调额属授信变更，注意与客户资质、征信（教学口径）匹配。</li><li>考核码：<code>P0_CC_INSTALL/PAY/DISPUTE/RESOLVE/LIMIT/APPROVE</code>；配套情景 <code>SC-CREDIT-DISPUTE</code>、第 18 章。</li></ul>
+<h3>5.2 投诉工单协同（E33）</h3>
+<ul><li>客户投诉时在「🎫 投诉工单」登记（渠道、紧急程度、类别、客户与联系方式、标题、内容≥5字），协助分派（ASSIGN）给承办部门，跟进处理（HANDLE）与回访（VISIT 满意度）直至 CLOSED。</li><li>客户经理常作为首问责任人：安抚客户、核实事实、反馈进度，避免工单超期。</li></ul>
+<h3>5.3 存款证明与存款新品种营销（E31）</h3>
+<ul><li><strong>存款证明 CERT</strong>：为签证、留学、验资客户开立时点/时段/资信证明，说明等额冻结与手续费，客户交回后及时解冻。</li><li><strong>通知/协定/大额存单 NCD</strong>：向闲置资金客户营销 1 天/7 天通知存款（5 万起）、个人大额存单（20 万起、填存期）、对公协定存款（填基本额度，签约/解约）；通知存款支取前需 NOTIFY 预约，否则按活期计息，营销时须向客户说明。</li><li><strong>提前支取 EWD</strong>：客户急需用钱时在「⏪ 提前支取」选存单试算利息（提前支取按活期/通知规则），权衡提前支取与质押/其他融资成本。</li><li>配套情景 <code>SC-NOTICE-CD</code>、<code>SC-INHERIT</code>（已故存款人继承的合规处理，v2.5 系统预览）、第 17 章。</li></ul>
+<h3>5.4 便民缴费、代发与账户拓展（E33/E34）</h3>
+<ul><li>营销便民缴费代扣、代发工资、对公结算与协定存款组合；缴费在「🧾 缴费类目中心」办理（10 类单位、户号、账期、扣款）。</li><li>协助客户办理账户信息变更与销户（E34），对公四类账户与网银 U 盾、操作员权限通过情景 <code>SC-CORP-ACCT</code> 与第 20 章学习（系统功能 v2.5 上线）。</li></ul>
+<h2 id="sec6">第六章　E35 信贷担保进阶（v2.5 预览，主考岗位）</h2>
+<p>任务 <strong>E35「信贷担保进阶实训（按揭/提前还款/保函承诺·v2.5 预览）」</strong> 面向客户经理，当前版本以<strong>情景 + 章节</strong>教学为主，系统办理功能在 v2.5 上线：</p>
+<ol><li>情景 <code>SC-MORTGAGE</code>《个人按揭面签与提前还款》（30 分）：按揭准入、面签资料、还款方式（等额本息/本金）、提前还款违约金与预约流程。</li><li>情景 <code>SC-GUARANTEE</code>《保函与贷款承诺》（30 分）：银行保函、备用信用证、贷款承诺等表外担保的适用场景、风险与收费。</li><li>学习第 21 章《信贷进阶：提前还款、结清证明、按揭与多品种贷款》（20 分）与第 22 章《票据进阶与担保表外业务（商票/保函/承诺/委托贷款/保管箱）》（20 分）。</li><li>完成两个情景并阅读两章后，E35 步骤自动完成，转教师复核。</li></ol>
+<h2 id="sec7">第七章　E36 外汇理财与对公中台拓展（v3.0 预览，主考岗位）</h2>
+<p>任务 <strong>E36「外汇理财与对公中台拓展实训（v3.0 预览）」</strong> 同样以情景 + 章节为主：</p>
+<ol><li>情景 <code>SC-FX</code>《个人结售汇与跨境汇款》（22 分）：年度便利化额度、结售汇、跨境汇款要素与合规申报（教学模拟）。</li><li>情景 <code>SC-WEALTH</code>《理财风险测评与适当性销售》（22 分）：风险测评、产品风险匹配、双录与不得承诺保本保收益等适当性要求。</li><li>情景 <code>SC-CASH-POOL</code>《企业资金池与年金托管方案》（18 分）：集团资金池、现金管理、年金/资产托管与投行业务概览。</li><li>学习第 23 章外汇与国际结算（10）、第 24 章投资理财与适当性（10）、第 25 章对公中台（8）、第 26 章一日柜面全流程串讲（10）。</li></ol>
+<blockquote>预览章节与情景在学习中心/情景中心可直接使用；标注“v2.5/v3.0 系统上线”的办理类功能当前版本不提供交易入口，请勿在其他菜单寻找。</blockquote>
+<h2 id="sec8">第八章　票据、结算与信用卡综合营销</h2>
+<ul><li><strong>票据 <code>trade</code></strong>：向企业客户营销银行承兑汇票、商业汇票贴现，理解签发—承兑—贴现—托收链条与保证金、授信占用。</li><li><strong>结算 <code>settle</code></strong>：汇兑、银行汇票、同城交换、单位定期、代扣与代发；结合企业收付款周期设计结算方案。</li><li><strong>信用卡</strong>：申请、审批、消费、还款、分期、调额、争议全生命周期；客户经理侧重获客、资质初审与用卡辅导。</li><li>每类产品均有空状态引导卡，标注对应 E 编号与一键前往。</li></ul>
+<h2 id="sec9">第九章　学习、测评与成绩</h2>
+<ul><li><strong>任务主线</strong>：E09/E19 贷款全流程为传统重点；v2.4 新增 E31–E34（柜面新业务，客户经理可办营销协同）与 <strong>E35/E36（客户经理主考拓展）</strong>。</li><li><strong>情景</strong>：21 个中与本岗强相关：<code>SC-CREDIT-DISPUTE</code>、<code>SC-COMPLAINT</code>、<code>SC-NOTICE-CD</code>、<code>SC-INHERIT</code>、<code>SC-CORP-ACCT</code>、<code>SC-MORTGAGE</code>、<code>SC-GUARANTEE</code>、<code>SC-FX</code>、<code>SC-WEALTH</code>、<code>SC-CASH-POOL</code>。</li><li><strong>测验与竞赛</strong>：客观题交卷出分；简答/案例分析/分录题由教师逐题批阅；竞赛可作为课堂分组 PK。</li><li><strong>成绩构成</strong>：任务自动评分 + 教师复核、测验、情景报告、考勤，默认权重约任务 50%/测验 20%/情景 20%/考勤 10%（教师可调）。</li><li>阅读章节后点“标记已学”才回写；教师预览不计学生进度。</li></ul>
+<h2 id="sec10">第十章　常见问题</h2>
+<table><thead><tr><th>现象</th><th>处理</th></tr></thead><tbody><tr><td>找不到按揭/保函/外汇办理入口</td><td>E35/E36 为 v2.5/v3.0 预览，当前做情景与第 21–26 章即可</td></tr><tr><td>贷款提交后不能审批</td><td>审批属主管/教师权限，换 chief01/teacher，或在教学流程中等待</td></tr><tr><td>风险处置按钮不可用</td><td>风险规则与处置由 risk01 负责，客户经理可在 aging/risk 查询协同</td></tr><tr><td>调额/分期提交报错</td><td>分期需金额与期数；调额需当前/申请额度与收入，勿混填</td></tr><tr><td>投诉工单无法关闭</td><td>须按 登记→分派→处理→回访 顺序推进，处理意见与满意度必填</td></tr><tr><td><code>DAY_CLOSED</code></td><td>请教师重新开门/进入下一营业日</td></tr><tr><td>客户查询不得分</td><td>需主动打开客户详情，不能只看列表</td></tr><tr><td>情景不回写成绩</td><td>需达到及格分（新情景 60）并在教师布置的对应任务聚焦下完成</td></tr></tbody></table>
+<h2 id="sec11">附录　速查</h2>
+<ul><li>账号 <code>loan01 / Bank@123</code>；风险 <code>risk01 / Bank@123</code>；主管 <code>chief01 / Bank@123</code>；教师 <code>teacher / Teach@123</code>。</li><li>主考：E09/E19 贷款、E35 信贷担保进阶、E36 外汇理财中台；协同 E31–E34。</li><li>尽调入口 <code>practical</code>；新业务入口 <code>p0center</code>；逾期 <code>aging</code>；风险 <code>risk</code>。</li><li>数据：<code>data\bpsp.db</code>、<code>data\tenants\</code>；备份先停服务再复制 <code>data</code>。</li></ul>
+</main></div>
+<div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
+</body></html>

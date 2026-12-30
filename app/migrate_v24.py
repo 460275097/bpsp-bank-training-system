@@ -80,12 +80,71 @@ def migrate_v24(conn):
         created_at TEXT NOT NULL
     )''')
 
+    # 6) v2.4 P0 柜面新业务中心：统一业务单 + 流转事件 + 缴费类目目录
+    conn.execute('''CREATE TABLE IF NOT EXISTS p0_orders(
+        id INTEGER PRIMARY KEY,
+        order_no TEXT UNIQUE NOT NULL,
+        biz_type TEXT NOT NULL,
+        sub_type TEXT,
+        customer_id INTEGER,
+        account_id INTEGER,
+        amount_fen INTEGER NOT NULL DEFAULT 0,
+        fee_fen INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        title TEXT,
+        payload TEXT,
+        result TEXT,
+        operator_id INTEGER,
+        operator_name TEXT,
+        branch_id INTEGER,
+        business_date TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT,
+        closed_at TEXT
+    )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS p0_events(
+        id INTEGER PRIMARY KEY,
+        order_id INTEGER NOT NULL,
+        action TEXT,
+        from_status TEXT,
+        to_status TEXT,
+        note TEXT,
+        operator_id INTEGER,
+        operator_name TEXT,
+        created_at TEXT NOT NULL
+    )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS biller_catalog(
+        id INTEGER PRIMARY KEY,
+        code TEXT UNIQUE NOT NULL,
+        category TEXT,
+        name TEXT NOT NULL,
+        payee_account TEXT,
+        fee_fen INTEGER NOT NULL DEFAULT 0,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        sort INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT
+    )''')
+
+    # 6.1) 缴费类目目录随迁移播种 10 条（幂等）
+    try:
+        from .p0_v24 import _ensure_catalog
+        _ensure_catalog(conn)
+    except Exception as exc:
+        print('[v2.4] 缴费类目播种失败：%s' % exc)
+
+    # 7) v2.4 教学内容：E31-E36 任务 / 12 情景 / 第17-26章 / 新题 / 开课包（幂等补种）
+    try:
+        from . import content_v24
+        content_v24.install(conn)
+    except Exception as exc:  # 内容补种失败不应阻断表结构迁移
+        print('[v2.4] 教学内容补种失败：%s' % exc)
+
     _write_version(conn)
     try:
         conn.commit()
     except Exception:
         pass
-    print('[v2.4] 考试与题库增强迁移完成（主观题批阅 / 整卷存档与线下录分 / 考试设置）')
+    print('[v2.4] 迁移完成（考试增强 + P0柜面新业务7项 + 教学内容）')
     return {'ok': True, 'version': '2.4.0'}
 
 

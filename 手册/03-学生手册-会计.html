@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>学生操作手册（三）会计 · BPSP v2.4.0</title>
+<style>
+:root{--brand:#7c3aed;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1f2937;background:#f1f5f9;line-height:1.75;font-size:15px}
+a{color:var(--brand);text-decoration:none}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.toc{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;background:#0f172a;color:#cbd5e1;padding:18px 14px;font-size:13px}
+nav.toc .brand{color:#fff;font-weight:800;font-size:15px;line-height:1.4;margin-bottom:4px}
+nav.toc .ver{color:#7dd3fc;font-size:12px;margin-bottom:14px}
+nav.toc a{display:block;color:#cbd5e1;padding:5px 9px;border-radius:7px;margin:1px 0}
+nav.toc a:hover{background:#1e293b;color:#fff}
+main{flex:1;min-width:0;background:#fff;margin:0 22px 60px;padding:0 46px 60px;border-radius:0 0 16px 16px;box-shadow:0 4px 24px rgba(15,23,42,.08)}
+.cover{background:linear-gradient(135deg,#7c3aed,#1e3a8a);color:#fff;margin:0 -46px 30px;padding:54px 46px 40px;border-radius:0 0 18px 18px}
+.cover .kicker{font-size:13px;letter-spacing:2px;opacity:.85}
+.cover h1{margin:10px 0 8px;font-size:32px;line-height:1.3}
+.cover .sub{font-size:15px;opacity:.92;margin-bottom:22px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.cover .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:999px;font-size:13px}
+h2{font-size:22px;color:var(--brand);border-left:6px solid var(--brand);padding-left:12px;margin:38px 0 14px;scroll-margin-top:14px}
+h3{font-size:17.5px;color:#0f172a;margin:26px 0 10px;padding-bottom:5px;border-bottom:1px dashed #e2e8f0}
+h4{font-size:15.5px;color:#334155;margin:18px 0 8px}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:26px}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.6px;background:#fff}
+th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#334155;font-weight:700}
+tbody tr:nth-child(even){background:#f8fafc}
+code{background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:5px;font-family:Consolas,Menlo,monospace;font-size:12.8px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+blockquote{margin:14px 0;padding:10px 16px;background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;border-radius:0 8px 8px 0;font-size:13.8px}
+hr{border:none;border-top:1px solid #e2e8f0;margin:26px 0}
+strong{color:#0f172a}
+.totop{position:fixed;right:26px;bottom:26px;background:var(--brand);color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer;font-size:18px}
+@media(max-width:960px){nav.toc{display:none}main{margin:0 10px 40px;padding:0 18px 40px}.cover{margin:0 -18px 24px;padding:38px 22px 30px}.cover h1{font-size:24px}}
+@media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
+</style></head>
+<body><div class="layout">
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<div class="ver">学生 · 会计</div>
+<a href="index.html">📚 返回手册总目录</a>
+<a href="#sec1">第一章　角色定位与手册用法</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　会计核算中心与会计分录</a><a href="#sec4">第四章　账户生命周期与账务管理</a><a href="#sec5">第五章　P0 新业务的会计处理要点</a><a href="#sec6">第六章　日终轧账、对账与总账</a><a href="#sec7">第七章　会计档案与凭证</a><a href="#sec8">第八章　学习、情景、测验与考核</a><a href="#sec9">第九章　常见问题与错误码</a><a href="#sec10">附录　会计速查</a>
+</nav>
+<main>
+<section class="cover">
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<h1>学生操作手册（三）会计</h1>
+<div class="sub">会计分录、科目计息、对账与账户生命周期账务</div>
+<div class="meta"><span>适用身份：学生 · 会计</span><span>演示账号：account01 / Bank@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+</section>
+<h2 id="sec1">第一章　角色定位与手册用法</h2>
+<p>会计岗学生（演示账号 <code>account01</code>，密码 <code>Bank@123</code>）在仿真实训中负责<strong>账户会计核算、会计分录核对、计息与手续费核算、对账、日终轧账协同与会计档案管理</strong>，并办理账户信息变更、销户余额结转等偏账务的业务。会计主管 <code>chief01</code> 负责大额/特殊业务授权、总账期初录入、试算平衡与锁定；本手册同时说明二者分工。</p>
+<ul><li>适用版本 <strong>v2.4.0</strong>（<code>?v=24.0</code>），手册日期 2026-12-30。</li><li>会计岗重点：看懂并核对每笔业务的借贷分录、完成账户生命周期账务、配合日终与对账；在 v2.4 中重点支撑 <strong>E31 存款类、E33 代理缴费、E34 账户变更销户</strong>，并以 <code>SC-CORP-ACCT</code>（对公四类账户与网银 U 盾）和第 20 章作为对公会计拓展。</li><li>本手册按“入口 → 前置 → 步骤 → 分录/结果 → 常见错误 → 考核”编写，可独立使用。</li></ul>
+<blockquote>全部数据为虚构教学数据；会计科目编码以系统「总账中心 → 会计科目表」为准，本手册列出的常用编码来自系统内置种子。</blockquote>
+<h2 id="sec2">第二章　登录、界面与功能地图</h2>
+<h3>2.1 登录</h3>
+<ol><li>启动 EXE，浏览器打开登录页（地址以 <code>data\启动日志.txt</code> 为准）。</li><li>账号 <code>account01</code>，密码 <code>Bank@123</code>；班级库在“教学环境”选择。</li><li>会计岗一般不直接办理现金收付，但若页面要求交易密码，账户交易密码为 <code>111111</code>。</li></ol>
+<h3>2.2 会计岗功能地图</h3>
+<table><thead><tr><th>分组</th><th>菜单（路由）</th><th>会计岗主要工作</th></tr></thead><tbody><tr><td>我的实训</td><td>任务中心 <code>tasks</code></td><td>开始/提交 E01–E36，查看自动评分与教师复核</td></tr><tr><td>我的实训</td><td>情景实训 <code>scenarios</code></td><td>重点 <code>SC-CORP-ACCT</code> 及存款/缴费/销户类情景</td></tr><tr><td>我的实训</td><td>学习中心 <code>learn</code> / 手册 <code>handbook</code></td><td>26 章，重点第 17–22、26 章</td></tr><tr><td>我的实训</td><td>班级测验与竞赛 <code>classroom</code></td><td>含<strong>会计分录题</strong>作答与成绩查看</td></tr><tr><td>柜面业务</td><td>账户管理 <code>accounts</code></td><td>账户资料、状态、余额、冻结/销户核对</td></tr><tr><td>柜面业务</td><td>交易流水 <code>txns</code></td><td>按账号/日期/金额检索，联查凭证与分录</td></tr><tr><td>柜面业务</td><td>凭证管理 <code>voucherMgmt</code></td><td>重要空白凭证与会计凭证档案核对</td></tr><tr><td>柜面业务</td><td><strong>🆕 新业务中心 <code>p0center</code></strong></td><td>变更/销户、存款新品种、缴费、证明的账务处理与单据查询</td></tr><tr><td>账务与查询</td><td>日终轧账 <code>dayend</code></td><td>柜员轧账复核、现金与凭证核对、尾箱交接监督</td></tr><tr><td>账务与查询</td><td><strong>会计核算中心 <code>accounting</code></strong></td><td><strong>分录查询、借贷平衡核对、凭证联查（核心）</strong></td></tr><tr><td>账务与查询</td><td><strong>总账中心 <code>gl</code></strong></td><td>总账/科目余额/报表查询；期初与锁定需 chief01/teacher</td></tr><tr><td>账务与查询</td><td>合规与对账 <code>compliance</code></td><td>对账中心、存款结息、反洗钱、清算核对</td></tr><tr><td>账务与查询</td><td>运营内控 <code>ops</code></td><td>KYC、授权记录、尾箱交接留痕</td></tr><tr><td>学习与拓展</td><td>上市银行 <code>market</code> / 全景 <code>panorama</code></td><td>财务指标与面板数据分析</td></tr></tbody></table>
+<blockquote>若某写操作返回 403/<code>READ_ONLY_ROLE</code>，说明属于主管授权、教师批量或其他岗位权限，请换 <code>chief01</code>/<code>teacher</code>/<code>teller01</code> 等账号。</blockquote>
+<h2 id="sec3">第三章　会计核算中心与会计分录</h2>
+<h3>3.1 基本规则</h3>
+<ol><li>每笔业务由后端 <code>core.post_entry</code> 自动生成<strong>借贷相等</strong>的会计分录（lines 为 <code>(科目码, &#x27;DEBIT&#x27;/&#x27;CREDIT&#x27;, 金额分)</code>），借贷不平会被拒绝并回滚。</li><li>表外科目（如 <code>9011</code>、<code>9013</code> 等或有/凭证类）只登记表外，不进入资产负债表平衡；具体表外编码以科目表为准。</li><li>在「会计核算中心 <code>accounting</code>」可按交易流水号、账号、日期、业务类型检索分录，点击可联查原始业务单据与凭证号。</li><li>会计岗以<strong>核对</strong>为主：核对科目使用是否正确、金额是否与流水一致、借贷是否平衡、附件凭证是否齐全。</li></ol>
+<h3>3.2 系统内置常用科目（编码以科目表为准）</h3>
+<table><thead><tr><th>科目编码</th><th>科目名称（教学口径）</th><th>典型用途</th></tr></thead><tbody><tr><td><code>201101</code></td><td>活期储蓄存款</td><td>个人活期存取款、转账、销户结转</td></tr><tr><td><code>201104</code></td><td>定期存款</td><td>通知存款、大额存单、整存整取等定期类负债</td></tr><tr><td><code>2021</code></td><td>代理业务负债</td><td>便民缴费、代收代付资金（待划付收费单位）</td></tr><tr><td><code>6021</code></td><td>手续费及佣金收入</td><td>存款证明、分期、结算等手续费</td></tr><tr><td><code>6511</code></td><td>利息支出</td><td>存款利息支出（活期/定期/通知/提前支取）</td></tr><tr><td>库存现金类</td><td>库存现金</td><td>现金存取与尾箱（编码以科目表为准）</td></tr><tr><td>应付利息类</td><td>应付利息</td><td>计提未付利息（编码以科目表为准）</td></tr><tr><td>清算资金往来类</td><td>清算资金往来</td><td>转账、交换、汇划清算（编码以科目表为准）</td></tr></tbody></table>
+<h3>3.3 常见业务分录方向（教学示意）</h3>
+<blockquote>下列为方向示意，具体科目编码与明细以系统生成的分录和科目表为准；可在会计核算中心对照真实凭证学习。</blockquote>
+<ul><li><strong>现金存入活期</strong>：借：库存现金；贷：活期储蓄存款 <code>201101</code>。</li><li><strong>现金取款</strong>：借：活期储蓄存款 <code>201101</code>；贷：库存现金。</li><li><strong>行内转账</strong>：借：付款人活期存款；贷：收款人活期存款（同行内负债一增一减，总额不变）。</li><li><strong>开立定期/通知/大额存单（活期转定期）</strong>：借：活期储蓄存款 <code>201101</code>；贷：定期存款 <code>201104</code>。</li><li><strong>存款证明收费</strong>：借：客户存款/库存现金；贷：手续费收入 <code>6021</code>；证明冻结为<strong>账户额度冻结（表外/台账登记）</strong>，不转移资金所有权。</li><li><strong>便民缴费扣款</strong>：借：付款人活期存款 <code>201101</code>；贷：代理业务负债 <code>2021</code>；后续划付收费单位时借：代理业务负债，贷：清算/存款。</li><li><strong>定期到期/提前支取本息</strong>：借：定期存款 <code>201104</code>（本金）、利息支出 <code>6511</code>（利息）；贷：活期储蓄存款 <code>201101</code>（本息合计）。</li><li><strong>销户余额结转</strong>：借：被销账户存款科目（本金+应付利息）；贷：转入账户存款科目；结息部分同时借：利息支出 <code>6511</code>。</li></ul>
+<h2 id="sec4">第四章　账户生命周期与账务管理</h2>
+<h3>4.1 账户开立与资料</h3>
+<ul><li>在「账户管理 <code>accounts</code>」核对账户类型（个人活期/定期、单位基本/一般/专用/临时）、币种、网点、产品、起存金额与状态。</li><li>单位四类结算账户的用途、开户核准/备案、网银与 U 盾、操作员权限（录入/复核/授权分离）见学习中心<strong>第 20 章</strong>，并通过情景 <code>SC-CORP-ACCT</code> 演练；对公网银 U 盾系统功能在 v2.5 上线。</li></ul>
+<h3>4.2 冻结、解冻与额度控制</h3>
+<ul><li>存款证明开立时对证明金额做<strong>等额冻结</strong>（可用余额减少、账面余额不变），交回证明后解冻；会计需核对冻结台账与证明单号一致。</li><li>司法/挂失/风险冻结由相应模块产生，会计在账户详情查看冻结金额与原因，不得擅自解冻。</li></ul>
+<h3>4.3 信息变更（E34）</h3>
+<ol><li>入口：🆕 新业务中心 →「🪪 账户变更/销户」→ 业务类型 <code>INFO</code>。</li><li>柜员/会计提交新手机号、地址或证件号（至少一项），单据状态 <code>REVIEW</code>。</li><li>会计/主管在单据详情点「审核通过 <code>AUDIT</code>」，状态 <code>APPROVED</code>，账户资料更新并留痕（变更前后值可在事件时间线查看）。</li><li>评分步骤：<code>P0_ACCT_INFO</code>（18）、<code>P0_ACCT_AUDIT</code>（18）。</li></ol>
+<h3>4.4 销户与余额结转（E34）</h3>
+<ol><li>提交销户申请 <code>CLOSE</code>：系统检查冻结、在途交易、未结清定期/贷款、卡片与凭证关联；不满足则拒绝并提示。</li><li>结息并「余额结转 <code>SETTLE</code>」到指定同名/本人账户：核对本金、利息（<code>6511</code>）与结转金额平衡。</li><li>「正式销户 <code>CLOSE</code>」：账户状态置为 <code>CLOSED</code>（系统以 <code>accounts.status</code> 标记，无 <code>closed_at</code> 字段），登记销户日期与经办。</li><li>评分步骤：<code>P0_ACCT_CLOSE_APPLY</code>（10）、<code>P0_ACCT_SETTLE</code>（18）、<code>P0_ACCT_CLOSE</code>（14）。</li><li>会计核对要点：被销账户余额是否为 0（或已全额结转）、利息是否正确、重要空白凭证是否已缴回、是否存在关联定期/代理签约。</li></ol>
+<h2 id="sec5">第五章　P0 新业务的会计处理要点</h2>
+<table><thead><tr><th>业务</th><th>资金/负债变化</th><th>会计核对要点</th><th>关联任务</th></tr></thead><tbody><tr><td>存款证明 CERT</td><td>等额冻结不转移资金；手续费计入 <code>6021</code></td><td>冻结金额=证明金额×份数口径；交回后解冻；手续费凭证齐全</td><td>E31</td></tr><tr><td>通知/协定/大额存单 NCD</td><td>活期转 <code>201104</code>；支取时本金冲 <code>201104</code>、利息计 <code>6511</code></td><td>起存门槛（通知 5 万、大额 20 万）、通知日期决定利率、协定额度</td><td>E31</td></tr><tr><td>提前支取 EWD</td><td>定期转活期，提前部分按活期/通知规则计息</td><td>试算利息与实际入账一致；部分支取后剩余本金正确</td><td>E31</td></tr><tr><td>信用卡分期 CREDIT</td><td>分期本金与手续费形成还款计划；逐期还款核销</td><td>手续费收入确认口径、<code>paid_periods</code> 与计划一致</td><td>E32</td></tr><tr><td>争议/调额 CREDIT</td><td>争议拒付可能形成退客户资金；调额为授信额度变更（表外/台账）</td><td>拒付/驳回依据留痕；额度变更不直接产生会计分录</td><td>E32</td></tr><tr><td>便民缴费 BILLER</td><td>扣款入 <code>2021 代理业务负债</code>，划付后结清</td><td>缴费凭证号、户号、账期、金额与账单一致；代理负债余额</td><td>E33</td></tr><tr><td>投诉工单 COMPLAINT</td><td>一般无资金分录；若涉及退费/赔偿则按审批结果入账</td><td>处理结果与可能的赔付凭证、审批留痕</td><td>E33</td></tr><tr><td>变更/销户 ACCT</td><td>销户结息与余额结转</td><td>借贷平衡、利息、凭证缴回、关联业务结清</td><td>E34</td></tr></tbody></table>
+<h3>5.1 通知存款计息核对</h3>
+<ul><li>已做 <code>NOTIFY</code> 且支取日达到通知日要求：按 1 天/7 天通知存款利率计息。</li><li>未通知或提前支取：按活期/提前支取利率计息（系统在 <code>_term_withdraw</code> 中以 <code>notice_rate</code> 区分）。</li><li>会计应核对：开户日、通知登记日、通知品种、支取日、计息天数、利率与利息金额。</li></ul>
+<h3>5.2 缴费代理负债核对</h3>
+<ul><li>每笔成功缴费生成缴费凭证号，资金先归集到 <code>2021</code>；按收费单位与账期汇总后划付。</li><li>对账时将 <code>biller_catalog</code> 单位、缴费流水、代理负债明细与划付凭证四方核对。</li></ul>
+<h2 id="sec6">第六章　日终轧账、对账与总账</h2>
+<h3>6.1 日终流程（会计视角）</h3>
+<ol><li><strong>柜员轧账</strong>：各柜员核对现金、凭证、流水并完成尾箱交接。</li><li><strong>会计核对</strong>：在会计核算中心核对当日全部分录借贷平衡、流水与凭证一致、现金箱汇总与库存现金一致。</li><li><strong>对账中心</strong>：在「合规与对账 <code>compliance</code>」执行/查看现金对账、存款对账；教师可使用“教学 · ”批量动作跑存款结息、对账、清算（学生会计以查询核对为主）。</li><li><strong>总账锁定</strong>：试算平衡后由 <code>chief01</code> 或 <code>teacher</code> 做总账期初/锁定与全网点关账；关账后当日冻结，学生交易提示 <code>DAY_CLOSED</code>。</li></ol>
+<h3>6.2 存款结息与利息支出</h3>
+<ul><li>教师批量“存款结息”后，会计在分录与利息支出 <code>6511</code> 中核对活期/定期/通知存款利息；提前支取与逾期按相应规则。</li><li>结息后如发现差错，按教学冲正流程处理并保留留痕，不得直接改库。</li></ul>
+<h3>6.3 反洗钱与合规</h3>
+<ul><li>在「合规与对账」查看大额交易、可疑交易与名单匹配结果；会计对涉及账户的交易背景、凭证完整性进行复核并按提示上报。</li></ul>
+<h2 id="sec7">第七章　会计档案与凭证</h2>
+<ul><li>每笔业务的交易流水号、会计分录号、凭证号、业务单号（如 <code>CERT-*</code>、<code>NCD-*</code>、<code>BILLER-*</code>、<code>CMP-*</code>、<code>ACCT-*</code>、<code>EWD-*</code>）可相互联查。</li><li>重要空白凭证的领用、使用、作废、缴回记录与业务单据一一对应；销户前必须确认凭证缴回。</li><li>教学留档可由教师在报表中心/教学分析导出 CSV 与报告快照（<code>RPT-YYYYMMDD-序号</code>）。</li></ul>
+<h2 id="sec8">第八章　学习、情景、测验与考核</h2>
+<ul><li><strong>必学章节</strong>：第 17 章存款品种与证明、第 18 章信用卡、第 19 章代收代付与投诉、第 20 章单位结算账户进阶、第 21–22 章信贷与担保表外、第 26 章一日柜面串讲。</li><li><strong>重点情景</strong>：<code>SC-CORP-ACCT</code>（会计角色，对公账户与 U 盾）、<code>SC-CERT</code>、<code>SC-NOTICE-CD</code>、<code>SC-BILLER</code>、<code>SC-COMPLAINT</code>、<code>SC-INHERIT</code>。</li><li><strong>测验</strong>：会计分录题按科目、方向、金额评分；主观题由教师逐题批阅给分与评语，终评及格回写任务。</li><li><strong>任务</strong>：E31–E34 含会计相关步骤（冻结、计息、代理负债、结转、审核）；E35/E36 以情景与章节学习为主（信贷担保、外汇理财中台为 v2.5/v3.0 预览）。</li><li>阅读章节后必须点“标记已学”才回写 <code>LEARN_*</code> 步骤。</li></ul>
+<h2 id="sec9">第九章　常见问题与错误码</h2>
+<table><thead><tr><th>现象</th><th>原因/处理</th></tr></thead><tbody><tr><td>分录借贷不平/提交被拒</td><td>后端强制平衡，检查金额与科目；正常页面提交不会出现，多为异常数据</td></tr><tr><td>总账不能录入期初/锁定</td><td>会计岗只读，请换 <code>chief01</code> 或 <code>teacher</code></td></tr><tr><td>销户被拒</td><td>存在冻结、在途、未结清定期/贷款、未缴回凭证或未填转入账户</td></tr><tr><td>提前支取利息与预期不同</td><td>未做通知预约按活期；通知日/支取日不满足通知期限</td></tr><tr><td>缴费后找不到资金去向</td><td>先入 <code>2021 代理业务负债</code>，划付收费单位后结清，可在分录联查</td></tr><tr><td><code>DAY_CLOSED</code></td><td>已关账，请教师重新开门/进入下一营业日</td></tr><tr><td><code>READ_ONLY_ROLE</code>/403</td><td>权限不足，换对应岗位账号</td></tr><tr><td>账户下拉为空</td><td>用账户 ID 输入，或先在账户管理确认账户</td></tr><tr><td>学习不得分</td><td>未点“标记已学”，或教师未布置聚焦任务</td></tr></tbody></table>
+<h2 id="sec10">附录　会计速查</h2>
+<ul><li>账号 <code>account01 / Bank@123</code>；主管 <code>chief01 / Bank@123</code>；教师 <code>teacher / Teach@123</code>。</li><li>常用科目：<code>201101</code> 活期储蓄存款、<code>201104</code> 定期存款、<code>2021</code> 代理业务负债、<code>6021</code> 手续费收入、<code>6511</code> 利息支出。</li><li>P0 单号前缀：CERT/NCD/CC（信用卡）/BILLER/CMP/ACCT/EWD，可在交易流水与会计核算中心联查。</li><li>数据：<code>data\bpsp.db</code>、<code>data\tenants\</code>；备份先停服务再复制整个 <code>data</code>；恢复出厂将 <code>data</code> 改名后重启。</li></ul>
+</main></div>
+<div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
+</body></html>

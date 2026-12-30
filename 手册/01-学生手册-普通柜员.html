@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>学生操作手册（一）普通柜员 · BPSP v2.4.0</title>
+<style>
+:root{--brand:#1d4ed8;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#1f2937;background:#f1f5f9;line-height:1.75;font-size:15px}
+a{color:var(--brand);text-decoration:none}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav.toc{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;background:#0f172a;color:#cbd5e1;padding:18px 14px;font-size:13px}
+nav.toc .brand{color:#fff;font-weight:800;font-size:15px;line-height:1.4;margin-bottom:4px}
+nav.toc .ver{color:#7dd3fc;font-size:12px;margin-bottom:14px}
+nav.toc a{display:block;color:#cbd5e1;padding:5px 9px;border-radius:7px;margin:1px 0}
+nav.toc a:hover{background:#1e293b;color:#fff}
+main{flex:1;min-width:0;background:#fff;margin:0 22px 60px;padding:0 46px 60px;border-radius:0 0 16px 16px;box-shadow:0 4px 24px rgba(15,23,42,.08)}
+.cover{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;margin:0 -46px 30px;padding:54px 46px 40px;border-radius:0 0 18px 18px}
+.cover .kicker{font-size:13px;letter-spacing:2px;opacity:.85}
+.cover h1{margin:10px 0 8px;font-size:32px;line-height:1.3}
+.cover .sub{font-size:15px;opacity:.92;margin-bottom:22px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.cover .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:999px;font-size:13px}
+h2{font-size:22px;color:var(--brand);border-left:6px solid var(--brand);padding-left:12px;margin:38px 0 14px;scroll-margin-top:14px}
+h3{font-size:17.5px;color:#0f172a;margin:26px 0 10px;padding-bottom:5px;border-bottom:1px dashed #e2e8f0}
+h4{font-size:15.5px;color:#334155;margin:18px 0 8px}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:26px}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.6px;background:#fff}
+th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#334155;font-weight:700}
+tbody tr:nth-child(even){background:#f8fafc}
+code{background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:5px;font-family:Consolas,Menlo,monospace;font-size:12.8px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+blockquote{margin:14px 0;padding:10px 16px;background:#fffbeb;border-left:5px solid #f59e0b;color:#78350f;border-radius:0 8px 8px 0;font-size:13.8px}
+hr{border:none;border-top:1px solid #e2e8f0;margin:26px 0}
+strong{color:#0f172a}
+.totop{position:fixed;right:26px;bottom:26px;background:var(--brand);color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer;font-size:18px}
+@media(max-width:960px){nav.toc{display:none}main{margin:0 10px 40px;padding:0 18px 40px}.cover{margin:0 -18px 24px;padding:38px 22px 30px}.cover h1{font-size:24px}}
+@media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
+</style></head>
+<body><div class="layout">
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<div class="ver">学生 · 普通柜员</div>
+<a href="index.html">📚 返回手册总目录</a>
+<a href="#sec1">第一章　角色定位与手册用法</a><a href="#sec2">第二章　登录、界面与通用操作</a><a href="#sec3">第三章　学生端功能地图（普通柜员视角）</a><a href="#sec4">第四章　日常柜面业务操作要点</a><a href="#sec5">第五章　v2.4 柜面新业务中心（七项 P0 业务逐项操作）</a><a href="#sec6">第六章　综合业务模块（柜员受理视角）</a><a href="#sec7">第七章　账务、合规与运营（柜员相关部分）</a><a href="#sec8">第八章　学习、测验、情景、竞赛与科研数据</a><a href="#sec9">第九章　提交任务、自动评分与补做</a><a href="#sec10">第十章　常见问题与错误码</a><a href="#sec11">附录　普通柜员速查</a>
+</nav>
+<main>
+<section class="cover">
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<h1>学生操作手册（一）普通柜员</h1>
+<div class="sub">柜面个人业务与 v2.4 七项 P0 新业务主实训岗位</div>
+<div class="meta"><span>适用身份：学生 · 普通柜员</span><span>演示账号：teller01 / Bank@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+</section>
+<h2 id="sec1">第一章　角色定位与手册用法</h2>
+<p>普通柜员（演示账号 <code>teller01</code>，姓名“李柜员”，工号 T1001）是 BPSP 实训系统中<strong>柜面个人业务的主实训岗位</strong>，也是 v2.4 七项 P0 补缺业务的主要办理人。你将在仿真网点中完成“营业准备 → 客户与账户 → 现金与转账 → 凭证与分录 → 新业务办理 → 日终轧账 → 学习测评”的完整闭环，所有关键操作都会被系统记录并参与任务自动评分。</p>
+<p>本手册按“<strong>入口 → 前置条件 → 操作步骤 → 结果与凭证 → 常见错误 → 对应考核</strong>”六段式编写，可直接对照软件逐步操作。</p>
+<ul><li>适用版本：BPSP <strong>v2.4.0</strong>（静态资源版本号 <code>?v=24.0</code>），手册日期 2026-12-30。</li><li>配套内容：实训任务 <strong>36 个（E01–E36）</strong>、题库 <strong>350 题</strong>、情景实训 <strong>21 个</strong>、学习手册 <strong>26 章</strong>、开课包 <strong>6 个</strong>、上市银行面板 <strong>42 家</strong>。</li><li>本岗位重点考核：<strong>E31 存款证明与存款新品种、E32 信用卡分期/争议/调额、E33 便民缴费与投诉工单、E34 账户变更与销户</strong>；E35/E36 为信贷担保、外汇理财拓展（以情景与章节学习为主）。</li></ul>
+<blockquote>教学仿真说明：系统内客户、账号、卡号、金额、机构均为虚构脱敏数据，不接入任何真实银行系统；业务流程用于教学，实际办理以现行法规与行内制度为准。</blockquote>
+<h2 id="sec2">第二章　登录、界面与通用操作</h2>
+<h3>2.1 登录系统</h3>
+<ol><li>双击 <code>BPSP-v2.4-portable.exe</code>（或解压便携包后双击 EXE），等待 5～20 秒，浏览器自动打开登录页；未弹出时打开 EXE 同目录 <code>data\启动日志.txt</code>，以末尾实际地址（形如 <code>http://127.0.0.1:8776/</code>，端口被占用会自动顺延）为准。</li><li>登录页输入：账号 <code>teller01</code>，密码 <code>Bank@123</code>；如学校使用班级独立库，在“教学环境/环境”下拉选择对应班级，自学与默认演示保持“默认环境”。</li><li>首次登录若提示修改密码，课堂演示可点“取消/稍后”；自行修改时不要使用 <code>123456</code>、<code>111111</code> 等弱密码（测试可用 <code>258369</code>、<code>369258</code>）。</li><li>办理取款、消费、缴费扣款等交易时，银行卡/账户<strong>交易密码</strong>统一为 <code>111111</code>。</li></ol>
+<h3>2.2 界面布局</h3>
+<ul><li><strong>左侧导航</strong>：学生端分四组——「我的实训」「柜面业务」「账务与查询」「学习与拓展」。v2.4 新增入口「🆕 v2.4 柜面新业务中心」位于「柜面业务」组。</li><li><strong>顶部栏</strong>：显示当前网点（教学用户默认西安中心支行 BK-001，branch_id=5）、营业日期、营业日状态、签到与现金箱状态、登录人。</li><li><strong>主工作区</strong>：列表 + 表单 + 详情；多数页面右上角有“刷新/导出/新建”，空数据时显示带 E 编号与“一键前往”的引导卡。</li><li>切换左侧菜单会自动关闭已打开的弹窗；弹窗内表单未提交前切换菜单可能丢失输入。</li></ul>
+<h3>2.3 通用控件约定</h3>
+<table><thead><tr><th>控件/术语</th><th>用法</th></tr></thead><tbody><tr><td><code>api</code> 提交</td><td>页面按钮点击后即调用后端并校验营业日、权限、余额、状态机；失败时右上角红色 toast 给出错误码与原因</td></tr><tr><td>金额输入</td><td>页面按“元”输入（可两位小数），后端统一换算为“分”整数；不要输入千分位逗号与货币符号</td></tr><tr><td>下拉选择账户</td><td>新业务表单的“存款账户/扣款账户/转入账户”自动拉取 <code>GET /api/accounts?size=200</code>；若账户列表为空，可改用账户 ID 数字输入（账户管理页可查）</td></tr><tr><td>状态徽标</td><td>黄色=待处理/审核中，蓝色=进行中/已开立，绿色=成功/完结，红色=驳回/失败</td></tr><tr><td>单据详情</td><td>点击任意单据卡片展开：字段明细、结果、<strong>状态流转时间线（events）</strong>、当前可执行动作按钮</td></tr><tr><td>强制刷新</td><td>升级后界面异常按 <code>Ctrl + F5</code> 清除 <code>?v=24.0</code> 旧缓存</td></tr></tbody></table>
+<h3>2.4 营业日、签到与现金箱（办理一切资金业务的前提）</h3>
+<ol><li>进入「柜面业务 → 营业准备（签到领箱）」（路由 <code>teller</code>）。</li><li>先做<strong>柜员签到</strong>；再<strong>领用现金箱</strong>（演示常用金额 50000 元），现金箱有“未领用→在用→交接/交回”状态机。</li><li>需要重要空白凭证时，在「凭证管理」领用存单、存折、支票、借记卡、存款证实书等（系统已按 7 网点 × 14 类预置充足库存）。</li><li>若交易提示 <code>DAY_CLOSED</code>（非营业状态/日终已关闭），说明本网点当日已关账或未开门：请教师用 <code>teacher</code> 重新开门或进入下一营业日，学生不能自行开门。</li><li>当日已做柜员日结（<code>teller_day_closes</code> 有记录）后不能再办理该日业务，需下一营业日。</li></ol>
+<h2 id="sec3">第三章　学生端功能地图（普通柜员视角）</h2>
+<table><thead><tr><th>分组</th><th>菜单（路由）</th><th>普通柜员能做什么</th><th>主要考核</th></tr></thead><tbody><tr><td>我的实训</td><td>首页工作台 <code>dashboard</code></td><td>看待办、KPI、引导卡、快捷入口</td><td>全部</td></tr><tr><td>我的实训</td><td>实训任务中心 <code>tasks</code></td><td>查看 E01–E36、开始/提交任务、看自动评分与教师评语</td><td>E01–E36</td></tr><tr><td>我的实训</td><td>情景实训 <code>scenarios</code></td><td>进入 21 个分支情景、做决策、生成情景报告</td><td>情景回写</td></tr><tr><td>我的实训</td><td>学习中心（26章）<code>learn</code></td><td>阅读 26 章并标记已学，阅读进度回写任务步骤</td><td>LEARN_*</td></tr><tr><td>我的实训</td><td>班级测验与竞赛 <code>classroom</code></td><td>参加测验、竞赛、查看成绩解析</td><td>测验/竞赛</td></tr><tr><td>我的实训</td><td>尽调审查工作台 <code>practical</code></td><td>完成分配给本人的尽调/审查任务（柜员多为协办）</td><td>尽调</td></tr><tr><td>我的实训</td><td>帮助与知识库 <code>help</code></td><td>术语、状态码、会计科目、教学口径速查</td><td>—</td></tr><tr><td>柜面业务</td><td>营业准备 <code>teller</code></td><td>签到、领现金箱、领凭证</td><td>基础步骤</td></tr><tr><td>柜面业务</td><td>客户管理 <code>customers</code></td><td>新建/查询客户、打开客户详情（主动打开才计分）</td><td>开户类任务</td></tr><tr><td>柜面业务</td><td>账户管理 <code>accounts</code></td><td>开立个人/单位账户、开卡、查余额与状态</td><td>开户类任务</td></tr><tr><td>柜面业务</td><td>现金存款 <code>deposit</code></td><td>活期/定期存款、现金存入</td><td>E01 等</td></tr><tr><td>柜面业务</td><td>现金取款 <code>withdraw</code></td><td>取款、验密 <code>111111</code>、大额复核</td><td>E02 等</td></tr><tr><td>柜面业务</td><td>账户转账 <code>transfer</code></td><td>行内转账、冲正、借贷分录</td><td>E03 等</td></tr><tr><td>柜面业务</td><td>凭证管理 <code>voucherMgmt</code></td><td>凭证领用/使用/退回/作废、支票与证实书管理</td><td>凭证类</td></tr><tr><td>柜面业务</td><td>贷款业务 <code>loans</code></td><td>柜员受理贷款申请、放款/还款的柜面操作（审批由客户经理/主管）</td><td>E09/E19</td></tr><tr><td>柜面业务</td><td>票据与信用卡 <code>trade</code></td><td>票据签发承兑、信用卡申请/消费/还款的柜面受理</td><td>票据/卡类</td></tr><tr><td>柜面业务</td><td>支付结算 <code>settle</code></td><td>汇兑、汇票、同城交换、定期、代扣的柜面受理</td><td>结算类</td></tr><tr><td>柜面业务</td><td>交易流水 <code>txns</code></td><td>查询本人/本网点流水、凭证号、分录关联</td><td>对账</td></tr><tr><td>柜面业务</td><td><strong>🆕 v2.4 柜面新业务中心 <code>p0center</code></strong></td><td><strong>七项 P0 新业务统一办理与单据推进（详见第五章）</strong></td><td><strong>E31–E34</strong></td></tr><tr><td>账务与查询</td><td>日终轧账 <code>dayend</code></td><td>现金箱盘点、尾箱交接、柜员轧账</td><td>日终任务</td></tr><tr><td>账务与查询</td><td>会计核算中心 <code>accounting</code></td><td>查看业务生成的会计分录（柜员主要查询）</td><td>分录</td></tr><tr><td>账务与查询</td><td>总账中心（查询）<code>gl</code></td><td><strong>全只读</strong>；期初录入/锁定需 chief01 或 teacher</td><td>—</td></tr><tr><td>账务与查询</td><td>合规与对账 <code>compliance</code></td><td>反洗钱、对账中心、存款结息结果查询</td><td>合规</td></tr><tr><td>账务与查询</td><td>运营内控 <code>ops</code></td><td>现金尾箱交接、KYC、授权记录查询与发起</td><td>内控</td></tr><tr><td>账务与查询</td><td>贷款逾期分层 <code>aging</code></td><td>查询逾期账龄（柜员只读为主）</td><td>—</td></tr><tr><td>账务与查询</td><td>风险预警中心 <code>risk</code></td><td>查询预警（处置由风险经理）</td><td>—</td></tr><tr><td>学习与拓展</td><td>学习手册（26章查阅）<code>handbook</code></td><td>与学习中心同源的手册查阅</td><td>LEARN_*</td></tr><tr><td>学习与拓展</td><td>上市银行分析 <code>market</code></td><td>42 家 A 股上市行 2007–2025 面板指标</td><td>科研拓展</td></tr><tr><td>学习与拓展</td><td>行业全景分析 <code>panorama</code></td><td>120 家控制样本、9 分层 18 指标</td><td>科研拓展</td></tr></tbody></table>
+<h2 id="sec4">第四章　日常柜面业务操作要点</h2>
+<h3>4.1 客户与账户（先查询、再办理）</h3>
+<ol><li>进入「客户管理」，可按姓名/证件号/客户号搜索；<strong>必须主动点击打开客户详情</strong>，“客户查询/打开详情”类评分步骤才会计分（仅停留在列表或系统自动加载不计分）。</li><li>新建客户：录入姓名、证件类型与号码、手机号、地址等必填项，提交后生成客户号。</li><li>进入「账户管理」为客户开立活期/定期/银行卡账户，选择网点与产品；系统校验开户资料与 KYC 状态。</li><li>账户状态包括正常、冻结、销户等；冻结/挂失/不可交易账户办理资金业务会被 <code>check_account_tradable</code> 拒绝。</li></ol>
+<h3>4.2 存款、取款、转账</h3>
+<ul><li><strong>现金存款</strong>：选账户 → 输入金额（元）→ 选择现金/转账方式 → 提交；系统增加余额、登记流水与会计分录、联动现金箱。</li><li><strong>现金取款</strong>：选账户 → 输入金额 → 输入交易密码 <code>111111</code> → 大额或特殊业务按“四眼原则”提交 <code>chief01</code> 主管复核授权后生效；注意现金箱余额充足。</li><li><strong>账户转账</strong>：选择付款账户与收款账户（或收款账号）→ 金额 → 用途 → 验密 → 提交；借贷分录自动平衡，转账、冲正均留痕。</li><li>每笔交易生成交易流水号与会计分录，可在「交易流水」按账号、日期、金额检索，并可联查凭证。</li></ul>
+<h3>4.3 凭证管理</h3>
+<ul><li>凭证状态流转：<strong>在库 → 领用（到柜员）→ 使用/出售 → 作废/退回/缴回/核销</strong>，全程登记凭证号码段。</li><li>办理开户、存款证明、支票、证实书等业务时按提示关联对应凭证；凭证号码会写入业务单据与流水。</li><li>柜员只能管理本人领用的凭证；批量核销、缴回等按权限由主管/教师处理。</li></ul>
+<h3>4.4 日终轧账</h3>
+<ol><li>进入「日终轧账」，核对现金箱账面余额与实物现金，录入盘点数；系统计算长短款。</li><li>完成尾箱交接（如需）、柜员轧账，生成柜员日结记录；日结后当日不能再办资金业务。</li><li>网点级日终/关账（COB、计息、对账、清算）由教师用“教学 · ”批量动作或主管完成，学生柜员不执行全网点关账。</li></ol>
+<h2 id="sec5">第五章　v2.4 柜面新业务中心（七项 P0 业务逐项操作）</h2>
+<p>统一入口：左侧「柜面业务 → 🆕 v2.4 柜面新业务中心」。页面顶部为 <strong>7 个业务页签</strong>，左侧是该业务的办理表单，右侧是“我的业务单据”列表与单据详情。单据详情内可看到字段、处理结果、<strong>流转时间线</strong>和当前可点的动作按钮。</p>
+<blockquote>评分总原则：只有当教师向你布置了对应任务并设为<strong>聚焦任务（is_focus）</strong>、且任务处于“进行中”时，关键动作才写入自动评分；同一成功步骤重复操作幂等、不重复加分。完成全部步骤后任务变为“待教师复核（SUBMITTED）”，教师复核后才最终评分。</blockquote>
+<h3>5.1 存款证明 / 资信证明（业务码 CERT，对应 E31）</h3>
+<p><strong>功能</strong>：为客户开立时点/时段存款证明或资信证明，开立时对相应存款做<strong>等额冻结</strong>并收取手续费；客户交回证明后解冻。</p>
+<p><strong>办理步骤</strong></p>
+<ol><li>页签选「📜 存款证明 / 资信证明」。</li><li>选择<strong>存款账户</strong>（下拉显示账号、余额、类别；无下拉时填账户 ID）。</li><li>选择证明类型：<code>TIME</code> 时点证明、<code>PERIOD</code> 时段证明（需填时段起止日期）、<code>CREDIT</code> 资信证明。</li><li>填写证明金额（元，不得超过可用余额）、份数（默认 1）、用途（如签证/留学/资金证明）。</li><li>点「提交办理」：系统生成单号（形如 <code>CERT-日期-序号</code>），状态 <code>ISSUED</code>，完成等额冻结、手续费扣收与凭证/分录。</li><li>客户交回证明原件后，在右侧打开该单据，点「<strong>交回解冻（RETURN）</strong>」，冻结金额解除，单据进入 <code>CLOSED</code>。</li></ol>
+<p><strong>状态机</strong>：<code>ISSUED（已开立/冻结中）→ CLOSED（交回解冻）</code>。</p>
+<p><strong>评分步骤码</strong>：<code>P0_CERT_OPEN</code>（开立，权重 12）、<code>P0_CERT_RETURN</code>（交回解冻，权重 6）；配套情景 <code>SC-CERT</code>（9 分）、第 17 章 <code>LEARN_17</code>（11 分）。</p>
+<p><strong>常见错误</strong>：证明金额超过可用余额（含已冻结部分）；时段证明未填起止日期；未交回直接重复开立；账户不可交易。</p>
+<h3>5.2 通知存款 / 协定存款 / 对私大额存单（业务码 NCD，对应 E31）</h3>
+<p><strong>品种与门槛</strong></p>
+<table><thead><tr><th>子类型码</th><th>品种</th><th>起点/要点</th></tr></thead><tbody><tr><td><code>NOTICE_1D</code></td><td>1 天通知存款</td><td>5 万元起，支取前提前 1 天通知</td></tr><tr><td><code>NOTICE_7D</code></td><td>7 天通知存款</td><td>5 万元起，支取前提前 7 天通知</td></tr><tr><td><code>CD_PERSONAL</code></td><td>个人大额存单</td><td>20 万元起，填存期月数（默认 36）</td></tr><tr><td><code>AGREEMENT</code></td><td>对公协定存款</td><td>填协定基本额度，签约/解约</td></tr></tbody></table>
+<p><strong>办理步骤</strong></p>
+<ol><li>页签选「💰 通知·协定存款 / 对私大额存单」，选择品种。</li><li>选择转出/签约账户，填写存入金额（元）；大额存单填写存期月数，协定存款填写基本额度。</li><li>提交开户：生成定期/通知类存单（<code>term_deposits</code> 记录），状态 <code>ACTIVE</code>，资金从活期账户转入。</li><li><strong>通知存款支取前</strong>：打开单据点「<strong>通知预约（NOTIFY）</strong>」，登记通知日期与品种；到达通知日之后再点「<strong>支取（WD）</strong>」，系统按 1 天/7 天通知利率计息；<strong>未做通知预约直接支取按活期/提前支取利率</strong>计息。</li><li>大额存单到期/提前支取走「支取（WD）」；协定存款点「解约（TERMINATE）」终止签约。</li></ol>
+<p><strong>状态机</strong>：<code>ACTIVE →（NOTIFY 已通知）→ WD 支取结清</code>；协定 <code>ACTIVE → TERMINATE</code>。</p>
+<p><strong>评分步骤码</strong>：<code>P0_NCD_OPEN</code>（12）、<code>P0_NCD_NOTIFY</code>（6）、<code>P0_NCD_WD</code>（8）、<code>P0_AGREE_SIGN</code>（5）、<code>P0_AGREE_TERM</code>（3）；配套情景 <code>SC-NOTICE-CD</code>、<code>SC-INHERIT</code>（已故存款人继承，v2.5 系统预览，先做情景）与第 17 章。</p>
+<p><strong>常见错误</strong>：金额低于起存门槛；通知存款未预约就支取导致利息按活期；通知日期早于开户日；大额存单存期为空。</p>
+<h3>5.3 信用卡账单分期 / 交易争议 / 额度调整（业务码 CREDIT，对应 E32）</h3>
+<p>页签「💳 信用卡分期·争议·调额」，通过“业务类型”切换三类子业务。</p>
+<p><strong>A. 账单分期 <code>INSTALL</code></strong></p>
+<ol><li>填账单/交易金额、选择期数（3/6/12/24），提交后系统按每期费率生成<strong>分期还款计划</strong>（本金 + 手续费），单据状态 <code>ACTIVE</code>。</li><li>每期在单据详情点「<strong>还一期（PAY_INSTALL）</strong>」，逐期偿还，<code>paid_periods</code> 递增，还满后 <code>CLOSED</code>。</li></ol>
+<p><strong>B. 交易争议 <code>DISPUTE</code></strong></p>
+<ol><li>填争议交易号、交易金额、争议原因、证据说明，提交登记，状态 <code>REVIEW/REGISTERED</code>。</li><li>调查处理时点「<strong>争议处理（RESOLVE）</strong>」，选择结果 <code>CHARGEBACK</code>（拒付/退回客户）或 <code>REJECT</code>（证据不足驳回）并填写处理说明，单据 <code>RESOLVED/CLOSED</code>。</li></ol>
+<p><strong>C. 额度调整 <code>LIMIT</code></strong></p>
+<ol><li>填当前额度、申请额度、月收入与调额理由，提交申请，状态 <code>REVIEW</code>。</li><li>审批时点「<strong>通过（APPROVE）</strong>」或「<strong>驳回（REJECT）</strong>」；通过后额度生效。</li></ol>
+<blockquote>教学仿真中同一岗位账号可推进状态机全流程；真实银行中受理、调查、审批、放款分岗制衡，课堂可分别用 teller01、loan01、chief01 演示。</blockquote>
+<p><strong>评分步骤码</strong>：<code>P0_CC_INSTALL</code>（22）、<code>P0_CC_PAY</code>（13）、<code>P0_CC_DISPUTE</code>（18）、<code>P0_CC_RESOLVE</code>（14）、<code>P0_CC_LIMIT</code>（8）、<code>P0_CC_APPROVE</code>（5）；配套情景 <code>SC-CREDIT-DISPUTE</code>（10）与第 18 章 <code>LEARN_18</code>（10）。</p>
+<p><strong>常见错误</strong>：分期金额为空（调额业务不需要金额，系统已区分）；争议不填交易号/原因；调额申请额低于当前额却选“提额”；未逐期还款直接重复分期。</p>
+<h3>5.4 便民缴费类目中心（业务码 BILLER，对应 E33）</h3>
+<ol><li>页签选「🧾 便民缴费类目中心」，在“缴费类目单位”下拉选择 <strong>10 类预置缴费单位</strong>（水、电、燃气、通讯、有线电视、交通罚款、学费、物业费、社保、税费等，数据来自 <code>biller_catalog</code> 表）。</li><li>选择扣款账户，填写<strong>缴费户号</strong>、账期（如 <code>2026-12</code>）、应缴金额。</li><li>提交先生成缴费账单（<code>PENDING</code>），确认后点「<strong>确认缴费（PAY）</strong>」：从账户扣款、资金计入“代理业务负债（科目 2021）”、生成缴费凭证号，状态 <code>PAID</code>。</li></ol>
+<p><strong>评分步骤码</strong>：<code>P0_BILLER_CREATE</code>（5）、<code>P0_BILLER_PAY</code>（20）；配套情景 <code>SC-BILLER</code>（5）与第 19 章 <code>LEARN_19</code>（10）。</p>
+<p><strong>常见错误</strong>：未选类目单位；户号为空；账户余额不足；重复缴纳同一账期（按教学规则提示）。</p>
+<h3>5.5 咨询投诉工单（业务码 COMPLAINT，对应 E33）</h3>
+<ol><li>页签选「🎫 咨询投诉工单」，选择受理渠道（柜面/电话/线上/来访）、紧急程度（普通/紧急/重大）、类别，填写客户姓名、电话、工单标题与<strong>投诉内容（至少 5 个字）</strong>，提交登记，状态 <code>REGISTERED</code>。</li><li>点「<strong>分派（ASSIGN）</strong>」填写承办人/部门（如运营主管、大堂经理），状态 <code>PROCESSING</code>。</li><li>承办人点「<strong>处理（HANDLE）</strong>」填写调查情况与处理措施（至少 4 个字）。</li><li>点「<strong>回访归档（VISIT）</strong>」选择满意度 1～5 星，工单 <code>CLOSED</code>。</li></ol>
+<p><strong>评分步骤码</strong>：<code>P0_CMP_REGISTER</code>（15）、<code>P0_CMP_ASSIGN</code>（10）、<code>P0_CMP_HANDLE</code>（20）、<code>P0_CMP_VISIT</code>（10）；配套情景 <code>SC-COMPLAINT</code>（5）与第 19 章。</p>
+<p><strong>常见错误</strong>：投诉内容过短；未分派直接处理；处理意见为空；未回访就关闭。</p>
+<h3>5.6 账户信息变更与销户（业务码 ACCT，对应 E34）</h3>
+<p>页签「🪪 账户变更 / 销户」，用“业务类型”切换。</p>
+<p><strong>A. 信息变更 <code>INFO</code></strong></p>
+<ol><li>选择目标账户，填写新手机号、新地址、新证件号（至少一项），提交变更申请，状态 <code>REVIEW</code>。</li><li>点「<strong>审核通过（AUDIT）</strong>」后状态 <code>APPROVED</code>，账户资料更新。</li></ol>
+<p><strong>B. 账户销户 <code>CLOSE</code></strong></p>
+<ol><li>选择目标账户与<strong>余额转入账户</strong>，提交销户申请；系统检查冻结、在途、卡片/凭证关联等条件。</li><li>点「<strong>余额结转（SETTLE）</strong>」将账户余额（结息后）转入指定账户，状态 <code>SETTLED</code>。</li><li>点「<strong>正式销户（CLOSE）</strong>」将账户置为 <code>CLOSED</code>（注意：<code>accounts</code> 表以状态字段标记销户，无 closed_at 列）。</li></ol>
+<p><strong>评分步骤码</strong>：<code>P0_ACCT_INFO</code>（18）、<code>P0_ACCT_AUDIT</code>（18）、<code>P0_ACCT_CLOSE_APPLY</code>（10）、<code>P0_ACCT_SETTLE</code>（18）、<code>P0_ACCT_CLOSE</code>（14）；配套情景 <code>SC-CORP-ACCT</code>（对公四类账户与网银 U 盾，会计岗情景，12 分）与第 20 章 <code>LEARN_20</code>（10）。</p>
+<p><strong>常见错误</strong>：销户账户仍有余额却未填转入账户；账户冻结/有在途业务时销户被拒；变更未填任何新信息；转入账户与销户账户相同。</p>
+<h3>5.7 个人定期提前支取（业务码 EWD，对应 E31）</h3>
+<ol><li>页签选「⏪ 个人定期提前支取」，点「<strong>刷新存单</strong>」拉取本人未结清的定期/通知/大额存单（显示存单号码、产品、剩余本金、起息日）。</li><li>选择存单，填写支取金额（<strong>留空为全额支取</strong>）。</li><li>系统先<strong>试算</strong>提前支取利息（提前支取部分按活期/提前支取利率，通知存款按是否已通知区分），确认后提交「支取（WD）」，本息转入活期账户，存单结清或部分支取。</li></ol>
+<p><strong>评分步骤码</strong>：<code>P0_EWD_WD</code>（权重 10，归入 E31）。</p>
+<p><strong>常见错误</strong>：列表为空（先在 5.2 开立存单或点刷新）；支取金额超过剩余本金；存单已结清；大额存单提前支取未按规则计息。</p>
+<h2 id="sec6">第六章　综合业务模块（柜员受理视角）</h2>
+<ul><li><strong>贷款业务 <code>loans</code></strong>：柜员负责贷款申请的柜面受理、资料核验、放款与还款的账务操作；申请审批、五级分类、拨备由客户经理/风险经理/教师批量完成。</li><li><strong>票据与信用卡 <code>trade</code></strong>：受理银行承兑汇票/商业汇票签发、承兑、贴现、托收，以及信用卡申请、消费、还款；教师端这些单笔按钮按角色隐藏，学生端正常可用。</li><li><strong>支付结算 <code>settle</code></strong>：汇兑、银行汇票、同城票据交换、单位定期、代扣签约与跑批的柜面受理；每笔结算联动清算与分录。</li><li>上述模块的空状态页提供“对应 E 编号 + 一键前往”引导，按引导完成即可，不必在菜单中盲目寻找。</li></ul>
+<h2 id="sec7">第七章　账务、合规与运营（柜员相关部分）</h2>
+<ul><li><strong>会计核算中心 <code>accounting</code></strong>：查询每笔业务自动生成的借贷分录，核对科目（如 <code>201101</code> 活期储蓄存款、<code>201104</code> 定期存款、<code>2021</code> 代理业务负债、<code>6021</code> 手续费收入、<code>6511</code> 利息支出）。</li><li><strong>总账中心 <code>gl</code></strong>：普通柜员<strong>只读</strong>；期初录入、试算平衡、锁定与报表需 <code>chief01</code> 或 <code>teacher</code>。</li><li><strong>合规与对账 <code>compliance</code></strong>：可查询反洗钱名单匹配、对账中心结果、存款结息记录；大额/可疑交易按提示上报。</li><li><strong>运营内控 <code>ops</code></strong>：发起/查询现金尾箱交接、KYC 复核记录、授权记录；需要主管复核的动作会流转到 <code>chief01</code>。</li><li><strong>交易流水 <code>txns</code></strong>：按账号、日期、金额、业务类型检索本人办理的全部交易，是自查与对账的主要工具。</li></ul>
+<h2 id="sec8">第八章　学习、测验、情景、竞赛与科研数据</h2>
+<h3>8.1 学习中心与学习手册（26 章）</h3>
+<ul><li>「学习中心 <code>learn</code>」与「学习手册 <code>handbook</code>」同源，第 17–26 章为 v2.4 新增：</li></ul>
+<table><thead><tr><th>章</th><th>标题</th><th>关联任务</th></tr></thead><tbody><tr><td>17</td><td>存款品种与存款证明（通知/协定/大额存单/证明/继承）</td><td>E31</td></tr><tr><td>18</td><td>信用卡全生命周期与账单分期、争议、调额</td><td>E32</td></tr><tr><td>19</td><td>便民代收代付与投诉工单处理</td><td>E33</td></tr><tr><td>20</td><td>单位结算账户进阶：四类账户、网银与 U 盾、操作员权限（v2.5 预览）</td><td>E34</td></tr><tr><td>21</td><td>信贷进阶：提前还款、结清证明、按揭与多品种贷款（v2.5 预览）</td><td>E35</td></tr><tr><td>22</td><td>票据进阶与担保表外业务（商票/保函/承诺/委托贷款/保管箱，v2.5 预览）</td><td>E35</td></tr><tr><td>23</td><td>外汇与国际结算入门（教学模拟，v3.0 预览）</td><td>E36</td></tr><tr><td>24</td><td>投资理财与代销适当性（理财/基金/国债/保险/贵金属/存管，v3.0 预览）</td><td>E36</td></tr><tr><td>25</td><td>对公现金管理、托管、年金与投行业务概览（v3.0 预览）</td><td>E36</td></tr><tr><td>26</td><td>综合实训：从开户到日终的一日柜面全流程串讲（总复习/竞赛）</td><td>E36</td></tr></tbody></table>
+<ul><li>进入章节阅读并点击“标记已学/我已读完”，系统回写对应 <code>LEARN_*</code> 步骤；教师本人进入为预览模式，不计学生进度。</li></ul>
+<h3>8.2 情景实训（21 个，v2.4 新增 12 个）</h3>
+<p>在「情景实训 <code>scenarios</code>」进入分支情景，按节点阅读客户诉求并选择处置；错误选择会自环并给出反馈，达到及格分（新情景均为 60 分）后生成情景报告并回写任务步骤。与普通柜员相关的新情景：<code>SC-CERT</code> 存款证明、<code>SC-NOTICE-CD</code> 通知存款与大额存单、<code>SC-CREDIT-DISPUTE</code> 信用卡分期与争议、<code>SC-BILLER</code> 便民缴费、<code>SC-COMPLAINT</code> 投诉工单、<code>SC-INHERIT</code> 已故存款人继承、<code>SC-FX</code> 结售汇、<code>SC-WEALTH</code> 理财适当性。</p>
+<h3>8.3 班级测验与竞赛</h3>
+<ul><li>「班级测验与竞赛 <code>classroom</code>」中查看教师发布的在线测验、整卷考试与竞赛；题型含单选、多选、判断、排序、填空、简答、会计分录。</li><li>主观题（填空/简答/分录）提交后状态为“待批阅”，由教师逐题给分与评语，终评及格后回写任务；客观题交卷即出分。</li><li>竞赛支持教师设定的多种模式，按班级/个人排名；竞赛成绩计入学情评价。</li></ul>
+<h3>8.4 科研拓展</h3>
+<p>「上市银行分析 <code>market</code>」提供 42 家 A 股上市银行 2007–2025 年面板指标；「行业全景分析 <code>panorama</code>」提供 120 家银行 1731 行控制变量样本（9 分层、18 指标），可用于课程论文与科研，引用前请核对官方年报口径。</p>
+<h2 id="sec9">第九章　提交任务、自动评分与补做</h2>
+<ol><li>在「实训任务中心 <code>tasks</code>」打开教师布置的任务（如 E31），先“开始任务”（状态进行中，若教师设为聚焦任务则关键动作开始计分）。</li><li>按任务步骤办理业务、通关情景、阅读章节；任务详情实时显示各步骤完成情况与 <code>auto_score</code>。</li><li>全部必做步骤完成后任务自动进入“待教师复核（SUBMITTED）”，也可手动点“提交/自评提交”。</li><li>教师复核后给出最终分与评语；若允许撤回/补考，按提示补做，重复成功步骤不重复加分，以教师设置的补考与及格规则为准。</li><li>评分数据来源：业务流水、<code>task_step_logs</code> 步骤日志、情景报告、阅读留痕、测验与考勤。</li></ol>
+<h2 id="sec10">第十章　常见问题与错误码</h2>
+<table><thead><tr><th>现象/错误码</th><th>原因与处理</th></tr></thead><tbody><tr><td><code>DAY_CLOSED</code> / 非营业状态</td><td>当日已关账或未开门，请教师重新开门或进入下一营业日</td></tr><tr><td><code>TELLER_SHIFT_CLOSED</code></td><td>本人已做柜员日结，需下一营业日再办</td></tr><tr><td><code>BIZ_ERROR</code> + 中文提示</td><td>按提示处理（余额不足、字段为空、状态不允许该动作等）</td></tr><tr><td><code>READ_ONLY_ROLE</code> / 403</td><td>该动作仅限教师/管理员或特定岗位；学生普通柜员不能执行教师写操作，换对应岗位账号</td></tr><tr><td>账户下拉为空</td><td>点表单外刷新或先到账户管理确认账户；可改用账户 ID 数字输入</td></tr><tr><td>定期存单列表为空</td><td>先在 NCD 页签开立存单，或在 EWD 页签点“刷新存单”</td></tr><tr><td>客户查询步骤不得分</td><td>必须主动搜索并打开客户详情，不能只看列表</td></tr><tr><td>学习章节不得分</td><td>需进入章节并点“标记已学/读完”，教师预览不计进度</td></tr><tr><td>页面旧样式/无新菜单</td><td><code>Ctrl + F5</code> 强刷，确认加载 <code>?v=24.0</code>，必要时重启 EXE</td></tr><tr><td>交易密码错误</td><td>银行卡交易密码为 <code>111111</code>；登录密码为 <code>Bank@123</code>，二者不同</td></tr><tr><td>端口被占用</td><td>系统自动顺延端口，以 <code>data\启动日志.txt</code> 末尾地址为准，勿结束其他版本进程</td></tr></tbody></table>
+<h2 id="sec11">附录　普通柜员速查</h2>
+<ul><li>登录：<code>teller01 / Bank@123</code>；交易密码 <code>111111</code>；网点：西安中心支行 BK-001（branch_id=5）。</li><li>v2.4 入口：柜面业务 → 🆕 v2.4 柜面新业务中心（路由 <code>p0center</code>）。</li><li>七业务码：<code>CERT</code> 证明、<code>NCD</code> 存款新品种、<code>CREDIT</code> 信用卡、<code>BILLER</code> 缴费、<code>COMPLAINT</code> 投诉、<code>ACCT</code> 账户变更销户、<code>EWD</code> 提前支取。</li><li>核心科目：<code>201101</code> 活期储蓄存款、<code>201104</code> 定期存款、<code>2021</code> 代理业务负债、<code>6021</code> 手续费收入、<code>6511</code> 利息支出。</li><li>考核主线：E31（证明/新品种/提前支取）、E32（信用卡）、E33（缴费/投诉）、E34（变更/销户）。</li><li>数据位置：EXE 同目录 <code>data\bpsp.db</code>，班级库在 <code>data\tenants\</code>；备份先停服务再整体复制 <code>data</code>。</li></ul>
+</main></div>
+<div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
+</body></html>
