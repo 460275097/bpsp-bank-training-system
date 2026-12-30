@@ -46,7 +46,7 @@ if not FROZEN:
     sys.path.insert(0, BASE)
 INSTANCE_ID = hashlib.sha256(os.path.normcase(os.path.abspath(BASE)).encode('utf-8')).hexdigest()[:12]
 URL_TITLE = '商业银行综合业务仿真实训平台'
-VERSION = '2.3.0'
+VERSION = '2.4.0'
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 

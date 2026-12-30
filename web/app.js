@@ -4134,15 +4134,17 @@ async function paintClass(host) {
 async function paintQuiz(host) {
   const mine = await api('/quiz/mine');
   const teacher = canPerm('quiz.manage');
-  $('#cActions').innerHTML = teacher ? '<button class="btn" id="btnQ">＋ 新增题目</button><button class="btn primary" id="btnQuiz">＋ 组卷发布</button>' : '';
+  $('#cActions').innerHTML = teacher ? '<button class="btn" id="btnQ">＋ 新增题目</button><button class="btn primary" id="btnQuiz">＋ 组卷发布</button><button class="btn" id="btnV24Imp">📥 Excel/CSV题库</button><button class="btn" id="btnV24Paper">📄 整卷/线下考试</button><button class="btn" id="btnV24Grade">✍ 主观题批阅</button>' : '';
   if ($('#btnQ')) $('#btnQ').onclick = () => openModal('新增题目', `
     <div class="form-grid">
-      <div class="field"><label>题型</label><select id="qType" onchange="var a=document.getElementById('qAns');if(a){a.placeholder=this.value==='ORDER'?'正确先后顺序的字母串，如 BACD（每个字母一次）':(this.value==='MULTI'?'如 ABC':(this.value==='JUDGE'?'T 或 F':'如 B'));}"><option value="SINGLE">单选题</option><option value="MULTI">多选题</option><option value="JUDGE">判断题</option><option value="ORDER">排序题（流程先后）</option></select></div>
+      <div class="field"><label>题型</label><select id="qType" onchange="var a=document.getElementById('qAns'),o=document.getElementById('qOpts');var v=this.value;var ph={ORDER:'正确先后顺序字母串，如 BACD',MULTI:'如 ABC',JUDGE:'T 或 F',FILL:'填空题标准答案（多个等价答案可用 | 分隔）',ESSAY:'参考答案要点（可留空，教师按要点批阅）',ENTRY:'参考分录/答案（可留空）',SINGLE:'如 B'};if(a)a.placeholder=ph[v]||'如 B';if(o)o.placeholder=(v==='ESSAY'||v==='ENTRY'||v==='FILL')?'该题型无需选项，留空即可':'A选项,B选项,C选项,D选项';"><option value="SINGLE">单选题</option><option value="MULTI">多选题</option><option value="JUDGE">判断题</option><option value="ORDER">排序题（流程先后）</option><option value="FILL">填空题（自动判分）</option><option value="ESSAY">简答题（教师批阅）</option><option value="ENTRY">分录/案例题（教师批阅）</option></select></div>
       <div class="field"><label>分值</label><input id="qScore" type="number" value="5"></div>
+      <div class="field"><label>难度</label><select id="qDiff"><option value="NORMAL">中等</option><option value="EASY">简单</option><option value="HARD">较难</option></select></div>
       <div class="field full"><label>题干 <span class="req">*</span></label><textarea id="qStem" rows="3"></textarea></div>
-      <div class="field full"><label>选项（英文逗号分隔；判断题填 正确,错误；排序题按任意初始顺序填写各项）</label><input id="qOpts" placeholder="A选项,B选项,C选项,D选项"></div>
-      <div class="field full"><label>标准答案（单选 B / 多选 ABC / 判断 T / 排序为先后字母串如 BACD） <span class="req">*</span></label><input id="qAns" placeholder="如 B / ABC / T / BACD"></div>
-      <div class="field full"><label>标签</label><input id="qTag" placeholder="结算 / 存款 / 内控"></div>
+      <div class="field full"><label>选项（英文逗号分隔；判断填 正确,错误；排序按任意初始顺序；填空/简答/分录留空）</label><input id="qOpts" placeholder="A选项,B选项,C选项,D选项"></div>
+      <div class="field full"><label>标准答案 / 参考答案（单选 B、多选 ABC、判断 T、排序 BACD、填空填答案；简答与分录可填参考要点或留空）</label><input id="qAns" placeholder="客观题必填；主观题可留空，由教师批阅给分"></div>
+      <div class="field full"><label>答案解析（可选，考后向学生公布）</label><textarea id="qAnalysis" rows="2" placeholder="解题依据、易错点、制度出处…"></textarea></div>
+      <div class="field full"><label>标签 / 知识点</label><input id="qTag" placeholder="结算 / 存款 / 内控"></div>
     </div>`, '<button class="btn" data-close>取消</button><button class="btn primary" id="qOk">保存</button>', (h2, c2) => {
     h2.querySelectorAll('[data-close]').forEach((x) => x.onclick = c2);
     $('#qOk', h2).onclick = async () => {
@@ -4150,7 +4152,8 @@ async function paintQuiz(host) {
         await api('/quiz/questions', { method: 'POST', body: {
           type: $('#qType', h2).value, score: $('#qScore', h2).value, stem: $('#qStem', h2).value,
           options: $('#qOpts', h2).value.split(',').map((x) => x.trim()).filter(Boolean),
-          answer: $('#qAns', h2).value, tags: $('#qTag', h2).value } });
+          answer: $('#qAns', h2).value, tags: $('#qTag', h2).value,
+          difficulty: $('#qDiff', h2).value, analysis: $('#qAnalysis', h2).value } });
         toast('题目已保存'); c2(); render();
       } catch (e) { toast(e.message, 'err'); }
     };
@@ -4160,7 +4163,7 @@ async function paintQuiz(host) {
     const allQ = qs.items || [];
     const selected = new Set();
     let kw = '', ftype = '', ftag = '';
-    const typeLabel = { SINGLE: '单选题', MULTI: '多选题', JUDGE: '判断题', ORDER: '排序题' };
+    const typeLabel = { SINGLE: '单选题', MULTI: '多选题', JUDGE: '判断题', ORDER: '排序题', FILL: '填空题', ESSAY: '简答题', ENTRY: '分录/案例题' };
     const qTags = (q) => String(q.tags || q.tag || '');
     const filtered = () => allQ.filter((q) => {
       if (ftype && q.type !== ftype) return false;
@@ -4179,12 +4182,12 @@ async function paintQuiz(host) {
       </div>
       <div class="flex" style="gap:8px;flex-wrap:wrap;margin:6px 0;align-items:center">
         <input id="zKw" placeholder="搜索题干 / 题号 / 标签" style="min-width:200px">
-        <select id="zType"><option value="">全部题型</option><option value="SINGLE">单选题</option><option value="MULTI">多选题</option><option value="JUDGE">判断题</option><option value="ORDER">排序题</option></select>
+        <select id="zType"><option value="">全部题型</option><option value="SINGLE">单选题</option><option value="MULTI">多选题</option><option value="JUDGE">判断题</option><option value="ORDER">排序题</option><option value="FILL">填空题</option><option value="ESSAY">简答题</option><option value="ENTRY">分录/案例题</option></select>
         <input id="zTag" placeholder="标签，如 存款" style="width:130px">
         <button class="btn sm" id="zSelAll" type="button">全选当前筛选</button>
         <button class="btn sm" id="zClr" type="button">清空已选</button>
         <span class="spacer"></span>
-        <select id="zRndType"><option value="">随机·全部题型</option><option value="SINGLE">随机·单选</option><option value="MULTI">随机·多选</option><option value="JUDGE">随机·判断</option><option value="ORDER">随机·排序</option></select>
+        <select id="zRndType"><option value="">随机·全部题型</option><option value="SINGLE">随机·单选</option><option value="MULTI">随机·多选</option><option value="JUDGE">随机·判断</option><option value="ORDER">随机·排序</option><option value="FILL">随机·填空</option><option value="ESSAY">随机·简答</option><option value="ENTRY">随机·分录案例</option></select>
         <input id="zRndN" type="number" value="10" min="1" style="width:64px" title="随机抽题数量">
         <button class="btn sm primary" id="zRnd" type="button">随机抽题加入</button>
       </div>
@@ -4236,7 +4239,10 @@ async function paintQuiz(host) {
       draw();
     });
   };
-  host.innerHTML = `<div class="alert info small">学生端在此参加测验，提交后自动判分；不及格由教师在“成绩与补考”页开放补考。</div>
+  if ($('#btnV24Imp')) $('#btnV24Imp').onclick = () => v24OpenImport();
+  if ($('#btnV24Paper')) $('#btnV24Paper').onclick = () => v24OpenPaperExam();
+  if ($('#btnV24Grade')) $('#btnV24Grade').onclick = () => v24OpenGrading();
+  host.innerHTML = `<div class="alert info small">学生端在此参加测验，提交后客观题自动判分；简答/分录题由教师在“主观题批阅”给分；支持 Excel/CSV 批量导题、整卷上传存档与线下考试录分；不及格由教师在“成绩与补考”页开放补考。</div>
     <div class="card mt14"><div class="hd"><h3>已发布测验</h3></div><div class="bd tight">${table([
     { title: '编号', key: 'code' }, { title: '名称', key: 'title' },
     { title: '班级', render: (r) => esc(r.class_name || '全部') },
@@ -4258,6 +4264,238 @@ async function paintQuiz(host) {
   }; });
 }
 
+// ================= v2.4 题库导入 / 整卷考试 / 主观题批阅 =================
+function v24ReadFileB64(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+function v24Size(n) {
+  n = Number(n || 0);
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+
+async function v24OpenImport() {
+  openModal('题库批量导入（Excel .xlsx / CSV）', `
+    <div class="alert info small">推荐先下载标准模板对照表头：<a href="/api/v17/quiz/template.csv" target="_blank" rel="noopener">点此下载 CSV 模板</a>。Excel 请按相同列：题型、题干、选项、答案、分值、标签（可另加“难度、解析”列）；选项之间用 | 分隔，判断题答案可写 对/错 或 T/F。</div>
+    <div class="field mt14"><label>选择题库文件（.xlsx / .csv / .txt，≤25MB）</label><input type="file" id="v24ImpFile" accept=".xlsx,.csv,.txt"></div>
+    <div id="v24ImpPrev" class="small muted mt8">尚未选择文件</div>
+    <div id="v24ImpResult" class="mt10"></div>`,
+  '<button class="btn" data-close>关闭</button><button class="btn primary" id="v24ImpOk" disabled>解析并导入</button>', (h, c) => {
+    h.querySelectorAll('[data-close]').forEach((b) => (b.onclick = c));
+    let rows = null;
+    const fileEl = $('#v24ImpFile', h), prev = $('#v24ImpPrev', h), ok = $('#v24ImpOk', h), res = $('#v24ImpResult', h);
+    fileEl.onchange = async () => {
+      const f = fileEl.files[0];
+      if (!f) return;
+      rows = null; ok.disabled = true;
+      prev.textContent = '正在解析 ' + f.name + ' …';
+      try {
+        const b64 = await v24ReadFileB64(f);
+        const r = await api('/v24/quiz/parse-file', { method: 'POST', body: { filename: f.name, content_b64: b64 } });
+        rows = r.rows;
+        prev.innerHTML = `已解析 <b>${r.count}</b> 道题（${esc(r.format)}）。前 3 题预览：` +
+          rows.slice(0, 3).map((x) => `<div class="small" style="margin-top:4px">· [${esc(x.type || '')}] ${esc((x.stem || '').slice(0, 60))} ｜ 答案：${esc(x.answer || '（主观题/空）')}</div>`).join('');
+        ok.disabled = false;
+      } catch (e) { prev.innerHTML = '<span class="bad">解析失败：' + esc(e.message) + '</span>'; }
+    };
+    ok.onclick = async () => {
+      if (!rows || !rows.length) return;
+      ok.disabled = true; ok.textContent = '导入中…';
+      try {
+        const r = await api('/v17/quiz/questions/import', { method: 'POST', body: { rows } });
+        res.innerHTML = `<div class="alert ${r.error_count ? 'warn' : 'ok'} small">导入完成：新增 <b>${r.added}</b> 题，跳过重复 ${r.skipped} 题，错误 ${r.error_count} 题。` +
+          ((r.errors && r.errors.length) ? '<ul style="margin:6px 0 0 18px">' + r.errors.slice(0, 20).map((e) => `<li>第 ${e.row} 行：${esc(e.msg)}</li>`).join('') + '</ul>' : '') + '</div>';
+        toast(`新增 ${r.added} 题，错误 ${r.error_count}`);
+        ok.textContent = '完成';
+        setTimeout(() => { c(); render(); }, 1300);
+      } catch (e) {
+        res.innerHTML = '<div class="alert bad small">' + esc(e.message) + '</div>';
+        ok.disabled = false; ok.textContent = '解析并导入';
+      }
+    };
+  });
+}
+
+async function v24OpenPaperExam() {
+  const [cls, exams, papers] = await Promise.all([
+    api('/class/list'), api('/quiz/list'), api('/v24/exam/paper/list')]);
+  const clsOpts = () => cls.items.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const examOpts = exams.items.map((x) => `<option value="${x.id}">${esc(x.title)}（${esc(x.code)}）</option>`).join('');
+  const paperRows = papers.items || [];
+  openModal('整卷上传 · 线下考试 · 成绩录入', `
+  <div class="flex" style="gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn primary sm" id="v24TabUp">① 上传整卷并建考试</button>
+    <button type="button" class="btn sm" id="v24TabScore">② 线下考试成绩录入</button>
+    <button type="button" class="btn sm" id="v24TabFiles">③ 试卷文件库（${paperRows.length}）</button>
+  </div>
+  <div id="v24PaneUp" class="mt14">
+    <div class="alert info small">适用于笔试/上机考后存档：把 Word/PDF/图片版整卷上传留档，并建立一场“上传卷/线下考试”；学生成绩在第②页录入，自动进入成绩册与综合排行。需要学生在线作答的题目请用“＋ 组卷发布”。</div>
+    <div class="form-grid mt10">
+      <div class="field full"><label>考试名称 <span class="req">*</span></label><input id="pTitle" placeholder="如：2026秋柜面业务期末笔试（A卷）"></div>
+      <div class="field"><label>考试方式</label><select id="pMode"><option value="UPLOADED">上传整卷（先传文件再建档）</option><option value="OFFLINE">线下考试（无电子卷，仅录成绩）</option></select></div>
+      <div class="field"><label>面向班级</label><select id="pCls">${clsOpts()}</select></div>
+      <div class="field"><label>及格线(%)</label><input id="pPass" type="number" value="60"></div>
+      <div class="field"><label>时长(分钟)</label><input id="pMin" type="number" value="90"></div>
+      <div class="field full" id="pFileWrap"><label>整卷文件（Word/PDF/Excel/PPT/图片/压缩包/TXT，≤25MB）</label><input type="file" id="pFile" accept=".doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.zip,.rar,.txt,.csv"><div class="small muted mt4">文件保存在本机 data/uploads/exam_papers，可在第③页下载；不会自动解析成在线题目。</div></div>
+    </div>
+    <div class="mt10"><button class="btn primary" id="pCreate">创建考试</button> <span id="pMsg" class="small"></span></div>
+  </div>
+  <div id="v24PaneScore" class="mt14" style="display:none">
+    <div class="form-grid">
+      <div class="field full"><label>选择考试 <span class="req">*</span></label><select id="sExam">${examOpts || '<option value="">暂无考试，请先在①创建</option>'}</select></div>
+      <div class="field"><label>班级（筛选学生）</label><select id="sCls">${clsOpts()}</select></div>
+      <div class="field"><label>学生 <span class="req">*</span></label><select id="sStu"></select></div>
+      <div class="field"><label>得分 <span class="req">*</span></label><input id="sScore" type="number" step="0.5" min="0"></div>
+      <div class="field"><label>满分</label><input id="sTotal" type="number" value="100"></div>
+    </div>
+    <div class="mt10"><button class="btn primary" id="sSave">录入 / 更新成绩</button> <span class="small muted">同一学生同一考试重复录入会覆盖旧成绩；成绩自动进入成绩册与排行。</span></div>
+  </div>
+  <div id="v24PaneFiles" class="mt14" style="display:none">
+    ${table([
+      { title: '文件名', render: (r) => esc(r.original_name) + (r.quiz_id ? '' : ' <span class="tag">未关联考试</span>') },
+      { title: '大小', cls: 'num', render: (r) => v24Size(r.size_bytes) },
+      { title: '上传时间', key: 'created_at' },
+      { title: '上传人', render: (r) => esc(r.uploader_name || '—') },
+      { title: '操作', cls: 'right', render: (r) => `<a class="btn sm" href="/api/v24/exam/paper/${r.id}/download" target="_blank" rel="noopener">下载</a>` },
+    ], paperRows, { empty: '还没有上传过整卷文件' })}
+  </div>`,
+  '<button class="btn" data-close>关闭</button>', (h, c) => {
+    h.querySelectorAll('[data-close]').forEach((b) => (b.onclick = c));
+    const panes = { UP: $('#v24PaneUp', h), SC: $('#v24PaneScore', h), FI: $('#v24PaneFiles', h) };
+    const tabs = { UP: $('#v24TabUp', h), SC: $('#v24TabScore', h), FI: $('#v24TabFiles', h) };
+    const show = (k) => {
+      Object.entries(panes).forEach(([kk, el]) => { el.style.display = kk === k ? '' : 'none'; });
+      Object.entries(tabs).forEach(([kk, b]) => b.classList.toggle('primary', kk === k));
+    };
+    tabs.UP.onclick = () => show('UP');
+    tabs.SC.onclick = () => show('SC');
+    tabs.FI.onclick = () => show('FI');
+    $('#pMode', h).onchange = (e) => { $('#pFileWrap', h).style.display = e.target.value === 'UPLOADED' ? '' : 'none'; };
+    const loadStu = async () => {
+      const cid = $('#sCls', h).value;
+      const sel = $('#sStu', h);
+      if (!cid) { sel.innerHTML = '<option value="">请先选择班级</option>'; return; }
+      try {
+        const d = await api('/class/' + cid);
+        sel.innerHTML = d.items.map((s) => `<option value="${s.id}">${esc(s.real_name)}（${esc(s.username)}）</option>`).join('') || '<option value="">该班暂无学生</option>';
+      } catch (e) { sel.innerHTML = '<option value="">学生加载失败</option>'; }
+    };
+    $('#sCls', h).onchange = loadStu;
+    loadStu();
+    $('#pCreate', h).onclick = async () => {
+      const title = $('#pTitle', h).value.trim();
+      if (!title) return toast('请填写考试名称', 'warn');
+      const mode = $('#pMode', h).value;
+      const msg = $('#pMsg', h);
+      try {
+        let fid = null;
+        const f = $('#pFile', h).files[0];
+        if (mode === 'UPLOADED') {
+          if (!f) return toast('请选择要上传的整卷文件，或改用“线下考试”方式', 'warn');
+          msg.textContent = '正在上传文件…';
+          const b64 = await v24ReadFileB64(f);
+          const up = await api('/v24/exam/paper/upload', { method: 'POST', body: { filename: f.name, content_b64: b64, mime: f.type || '' } });
+          fid = up.id;
+        }
+        msg.textContent = '正在创建考试…';
+        await api('/v24/exam/create', { method: 'POST', body: {
+          title, exam_mode: mode, class_id: Number($('#pCls', h).value) || null,
+          pass_score: Number($('#pPass', h).value) || 60, duration_min: Number($('#pMin', h).value) || 90, paper_file_id: fid } });
+        toast(mode === 'UPLOADED' ? '整卷已上传并建档，可到第②页录入成绩' : '线下考试已建档，可到第②页录入成绩');
+        c(); render();
+      } catch (e) { msg.textContent = ''; toast(e.message, 'err'); }
+    };
+    $('#sSave', h).onclick = async () => {
+      const body = { quiz_id: Number($('#sExam', h).value), student_id: Number($('#sStu', h).value),
+        score: Number($('#sScore', h).value), total: Number($('#sTotal', h).value) || 100 };
+      if (!body.quiz_id) return toast('请选择考试', 'warn');
+      if (!body.student_id) return toast('请选择学生（若列表为空，请先在“班级”页导入学生）', 'warn');
+      if ($('#sScore', h).value === '') return toast('请填写得分', 'warn');
+      try {
+        await api('/v24/exam/offline-score', { method: 'POST', body });
+        toast('成绩已录入'); $('#sScore', h).value = ''; render();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+  });
+}
+
+async function v24OpenGrading() {
+  const r = await api('/v24/exam/pending');
+  const rows = r.items || [];
+  openModal('主观题批阅队列（简答 / 分录案例）', `
+    <div class="alert info small">学生提交的简答、会计分录/案例题在此批阅给分；填空题与客观题已自动判分。全部主观题批完后整卷转为“终评”，及格且关联了实训任务的测验会自动回写任务步骤成绩。</div>
+    <div id="gList" class="mt10">${rows.length ? table([
+      { title: '学生', render: (x) => esc(x.real_name) + ' <span class="muted small">' + esc(x.username) + '</span>' },
+      { title: '考试', key: 'title' },
+      { title: '当前得分', cls: 'num', render: (x) => `${x.score || 0}/${x.total || 0}` },
+      { title: '待批/主观', cls: 'num', render: (x) => `<b class="bad">${x.pending_left}</b> / ${x.subjective_total}` },
+      { title: '提交时间', key: 'submitted_at' },
+      { title: '操作', cls: 'right', render: (x) => `<button class="btn sm primary" data-grade="${x.attempt_id}">批阅</button>` },
+    ], rows) : '<div class="empty">没有待批阅的主观题答卷 🎉</div>'}</div>`,
+  '<button class="btn" data-close>关闭</button>', (h, c) => {
+    h.querySelectorAll('[data-close]').forEach((b) => (b.onclick = c));
+    h.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => v24GradeAttempt(b.dataset.grade); });
+  });
+}
+
+async function v24GradeAttempt(aid) {
+  const d = await api('/v24/exam/attempt/' + aid + '/grading');
+  const a = d.attempt;
+  const typeCN = { SINGLE: '单选', MULTI: '多选', JUDGE: '判断', ORDER: '排序', FILL: '填空', ESSAY: '简答', ENTRY: '分录/案例' };
+  openModal('批阅 · ' + a.real_name + ' · ' + a.title, `
+    <div class="small muted">客观题与填空题已自动判分；请为下列简答/分录案例题打分（不超过该题满分）并可填写评语。</div>
+    <div id="gaList" style="max-height:48vh;overflow:auto" class="mt8">
+    ${d.items.map((q, idx) => {
+      const subj = (q.type === 'ESSAY' || q.type === 'ENTRY');
+      return `<div class="card" style="margin-bottom:8px"><div class="bd">
+        <b>${idx + 1}. ${esc(q.stem)}</b> <span class="tag">${typeCN[q.type] || q.type}</span> <span class="muted small">满分 ${q.question_score} 分</span>
+        <div class="small mt4"><b>学生作答：</b><div style="white-space:pre-wrap;background:#f8fafc;border:1px solid #eee;border-radius:6px;padding:6px;margin-top:2px">${esc(q.student_answer || '（未作答）')}</div></div>
+        ${q.standard_answer ? `<div class="small mt4"><b>参考答案：</b><span style="white-space:pre-wrap">${esc(q.standard_answer)}</span></div>` : ''}
+        ${subj ? `<div class="flex mt8" style="gap:8px;align-items:center;flex-wrap:wrap">
+          <label class="small">得分 <input type="number" min="0" max="${q.question_score}" step="0.5" data-gscore="${q.answer_id}" value="${q.grade_status === 'GRADED' ? q.score : ''}" style="width:96px"></label>
+          <input data-gcomment="${q.answer_id}" placeholder="教师评语（可选）" value="${esc(q.teacher_comment || '')}" style="flex:1;min-width:200px">
+          <span class="small muted">/ ${q.question_score} 分</span></div>`
+          : `<div class="small mt4">自动判分：<b>${q.score}</b> 分 ${q.correct ? '<span class="tag">正确</span>' : '<span class="tag warn">错误</span>'}</div>`}
+      </div></div>`;
+    }).join('')}
+    </div>
+    <div class="mt10"><button class="btn primary" id="gaSave">保存全部主观题评分</button> <span id="gaMsg" class="small"></span></div>`,
+  '<button class="btn" data-close>关闭</button>', (h, c) => {
+    h.querySelectorAll('[data-close]').forEach((b) => (b.onclick = c));
+    $('#gaSave', h).onclick = async () => {
+      const inputs = Array.from(h.querySelectorAll('[data-gscore]'));
+      const todo = inputs.filter((inp) => inp.value !== '');
+      if (!todo.length) return toast('请至少为一道主观题填写得分', 'warn');
+      const btn = $('#gaSave', h);
+      btn.disabled = true; btn.textContent = '保存中…';
+      try {
+        let saved = 0;
+        for (const inp of todo) {
+          const ansId = inp.dataset.gscore;
+          const cmtEl = h.querySelector(`[data-gcomment="${ansId}"]`);
+          await api('/v24/exam/answer/' + ansId + '/grade', {
+            method: 'POST', body: { score: Number(inp.value), teacher_comment: cmtEl ? cmtEl.value : '' } });
+          saved++;
+        }
+        $('#gaMsg', h).innerHTML = `<span class="ok">已保存 ${saved} 题，正在刷新批阅队列…</span>`;
+        toast('批阅已保存');
+        c();
+        render();
+        setTimeout(() => v24OpenGrading(), 350);
+      } catch (e) {
+        toast(e.message, 'err');
+        btn.disabled = false; btn.textContent = '保存全部主观题评分';
+      }
+    };
+  });
+}
+
 function qOpts(q) {
   const v = q && q.options_list;
   if (Array.isArray(v)) return v;
@@ -4268,6 +4506,7 @@ function qOpts(q) {
 
 async function startQuiz(id) {
   const d = await api('/quiz/' + id + '/start');
+  const typeCN = { SINGLE: '单选题', MULTI: '多选题', JUDGE: '判断题', ORDER: '排序题', FILL: '填空题', ESSAY: '简答题', ENTRY: '分录/案例题' };
   const inputs = d.items.map((q, i) => {
     if (q.type === 'ORDER') {
       const oopts = qOpts(q);
@@ -4279,6 +4518,15 @@ async function startQuiz(id) {
             <button type="button" class="btn sm" data-up title="上移">↑</button><button type="button" class="btn sm" data-down title="下移">↓</button></li>`).join('')}
         </ol></div></div>`;
     }
+    if (q.type === 'FILL') {
+      return `<div class="card" style="margin-bottom:10px"><div class="bd"><b>${i + 1}. ${esc(q.stem)}</b>（填空题，${q.score} 分）
+        <div class="mt8"><input data-qq="${q.id}" type="text" style="width:100%" placeholder="请在此填写答案（多个空按题目顺序作答）"></div></div></div>`;
+    }
+    if (q.type === 'ESSAY' || q.type === 'ENTRY') {
+      const ph = q.type === 'ENTRY' ? '请写出完整会计分录（借/贷科目、方向、金额）或案例分析过程…' : '请输入解答要点…';
+      return `<div class="card" style="margin-bottom:10px;border-left:3px solid #2563eb"><div class="bd"><b>${i + 1}. ${esc(q.stem)}</b>（${typeCN[q.type]}，${q.score} 分，<span class="muted">教师批阅给分</span>）
+        <div class="mt8"><textarea data-qq="${q.id}" rows="5" style="width:100%" placeholder="${ph}"></textarea></div></div></div>`;
+    }
     if (q.type === 'JUDGE') {
       return `<div class="card" style="margin-bottom:10px"><div class="bd"><b>${i + 1}. ${esc(q.stem)}</b>（${q.score} 分）
         <div class="mt8"><select data-qq="${q.id}"><option value="">请选择</option><option value="T">正确</option><option value="F">错误</option></select></div></div></div>`;
@@ -4288,11 +4536,12 @@ async function startQuiz(id) {
         <div class="mt8">${qOpts(q).map((o, k) => `<label class="small" style="display:inline-block;margin-right:14px">
           <input type="checkbox" data-qq="${q.id}" data-opt="${String.fromCharCode(65 + k)}" style="width:auto"> ${String.fromCharCode(65 + k)}. ${esc(o)}</label>`).join('')}</div></div></div>`;
     }
-    return `<div class="card" style="margin-bottom:10px"><div class="bd"><b>${i + 1}. ${esc(q.stem)}</b>（${q.score} 分）
+    return `<div class="card" style="margin-bottom:10px"><div class="bd"><b>${i + 1}. ${esc(q.stem)}</b>（单选，${q.score} 分）
       <div class="mt8">${qOpts(q).map((o, k) => `<label class="small" style="display:block;padding:3px 0">
         <input type="radio" name="r${q.id}" data-qq="${q.id}" data-opt="${String.fromCharCode(65 + k)}" style="width:auto"> ${String.fromCharCode(65 + k)}. ${esc(o)}</label>`).join('')}</div></div></div>`;
   }).join('');
-  openModal(`${d.quiz.title} · 答题`, `<div class="alert warn small">共 ${d.items.length} 题，满分 ${d.total_score} 分；提交后自动判分，不能修改。</div>
+  const hasSubjective = d.items.some((q) => q.type === 'ESSAY' || q.type === 'ENTRY');
+  openModal(`${d.quiz.title} · 答题`, `<div class="alert warn small">共 ${d.items.length} 题，满分 ${d.total_score} 分；客观题提交后自动判分，不能修改。${hasSubjective ? '本卷含简答/分录题，需教师批阅后公布最终成绩。' : ''}</div>
     <div class="mt14" style="max-height:420px;overflow:auto">${inputs}</div>`,
   '<button class="btn" data-close>稍后再答</button><button class="btn primary" id="qSub">提交答卷</button>', (host, close) => {
     host.querySelectorAll('[data-close]').forEach((b) => b.onclick = close);
@@ -4310,6 +4559,8 @@ async function startQuiz(id) {
           if (el.checked) answers[qid] = el.dataset.opt || el.value;
         } else if (el.tagName === 'SELECT') {
           if (el.value) answers[qid] = el.value;
+        } else if (el.tagName === 'TEXTAREA' || el.type === 'text') {
+          if (el.value && el.value.trim()) answers[qid] = el.value;
         }
       });
       host.querySelectorAll('[data-order-list]').forEach((ol) => {
@@ -4317,7 +4568,8 @@ async function startQuiz(id) {
       });
       try {
         const r = await api('/quiz/attempt/' + d.attempt_id + '/submit', { method: 'POST', body: { answers } });
-        toast(`得分 ${r.score}/${r.total}（${r.percent}%）` + (r.passed ? '，已通过' : '，未通过'));
+        if (r.pending) toast(`客观题已提交（暂得 ${r.score}/${r.total} 分）；简答/分录题待教师批阅，最终成绩稍后公布`, 'warn');
+        else toast(`得分 ${r.score}/${r.total}（${r.percent}%）` + (r.passed ? '，已通过' : '，未通过'));
         close(); render();
       } catch (e) { toast(e.message, 'err'); }
     };

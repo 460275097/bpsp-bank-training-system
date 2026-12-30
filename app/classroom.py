@@ -1,12 +1,38 @@
 # -*- coding: utf-8 -*-
 """v1.3 教学组织：班级与学生批量导入、考勤、题库、在线测验、竞赛排行、补考与答案查询。"""
 import datetime
+import re
 
 from . import db
 from .core import BizError, audit, require, param, next_no
 
 ATT = {'PRESENT': '出勤', 'LATE': '迟到', 'LEAVE': '请假', 'ABSENT': '缺勤'}
-QTYPE = {'SINGLE': '单选题', 'MULTI': '多选题', 'JUDGE': '判断题', 'ORDER': '排序题'}
+# v2.4 新增 FILL 填空（可自动判）、ESSAY 简答、ENTRY 分录/案例（后两者教师批阅）
+QTYPE = {'SINGLE': '单选题', 'MULTI': '多选题', 'JUDGE': '判断题', 'ORDER': '排序题',
+         'FILL': '填空题', 'ESSAY': '简答题', 'ENTRY': '分录/案例题'}
+
+
+def _fill_norm(s):
+    """填空题答案归一化：去空白/标点、英文小写、全角转半角（不对字符排序，避免中文被打乱）。"""
+    s = str(s or '').strip().lower()
+    chars = []
+    for ch in s:
+        code = ord(ch)
+        if code == 0x3000:
+            code = 32
+        elif 0xFF01 <= code <= 0xFF5E:
+            code -= 0xFEE0
+        chars.append(chr(code))
+    s = ''.join(chars)
+    return re.sub(r'[\s,，。；;、\.．·/／]+', '', s)
+
+
+def fill_match(std, raw):
+    """标准答案可用 | 或换行分隔多个等价答案，命中其一即正确。"""
+    if not std:
+        return False
+    alts = [_fill_norm(x) for x in re.split(r'[|\n；;]+', str(std)) if str(x).strip()]
+    return _fill_norm(raw) in [a for a in alts if a]
 
 
 def _norm(s):
@@ -209,11 +235,18 @@ def create_question(conn, user, data):
         raise BizError('题干不能为空')
     qtype = (data.get('type') or 'SINGLE').upper()
     if qtype not in QTYPE:
-        raise BizError('题型只能为 SINGLE/MULTI/JUDGE/ORDER')
-    answer = (data.get('answer') or '').strip().upper().replace(' ', '').replace(',', '').replace('，', '')
-    if not answer:
-        raise BizError('请填写标准答案')
+        raise BizError('题型只能为 SINGLE/MULTI/JUDGE/ORDER/FILL/ESSAY/ENTRY')
+    # 客观题答案做字母归一；填空保留原文（中文/短语）；简答与案例题参考答案可留空，由教师批阅给分
+    raw_answer = (data.get('answer') or '').strip()
+    if qtype in ('SINGLE', 'MULTI', 'JUDGE', 'ORDER'):
+        answer = raw_answer.upper().replace(' ', '').replace(',', '').replace('，', '')
+    else:
+        answer = raw_answer
+    if not answer and qtype not in ('ESSAY', 'ENTRY'):
+        raise BizError('请填写标准答案（简答/分录案例题可填参考答案或留空，由教师批阅给分）')
     opts = data.get('options') or []
+    if isinstance(opts, str):
+        opts = [x.strip() for x in re.split(r'[|\n；;]+', opts) if x.strip()]
     if qtype in ('SINGLE', 'MULTI', 'ORDER') and len(opts) < 2:
         raise BizError('选择/排序题至少需要 2 个选项')
     if qtype == 'ORDER':
@@ -221,11 +254,17 @@ def create_question(conn, user, data):
         if (len(answer) != len(set(answer)) or any(ch not in keys for ch in answer)
                 or set(answer) != set(keys)):
             raise BizError('排序题答案必须是全部选项字母各出现一次的先后顺序串，例如 BACD')
+    difficulty = (data.get('difficulty') or 'NORMAL').upper()
+    if difficulty not in ('EASY', 'NORMAL', 'HARD'):
+        difficulty = 'NORMAL'
+    analysis = (data.get('analysis') or '').strip() or None
     code = (data.get('code') or '').strip() or next_no(conn, 'questions', 'code', 'Q', 4)
-    cur = conn.execute('INSERT INTO questions(code,type,stem,options,answer,score,tags,enabled,created_by,created_at) '
-                       'VALUES(?,?,?,?,?,?,?,?,?,?)',
-                       (code, qtype, stem, json.dumps(opts, ensure_ascii=False), answer,
-                        float(data.get('score') or 5), data.get('tags'), 1, user['id'], db.now()))
+    cur = conn.execute(
+        'INSERT INTO questions(code,type,stem,options,answer,score,tags,enabled,created_by,created_at,'
+        'difficulty,analysis) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+        (code, qtype, stem, json.dumps(opts, ensure_ascii=False), answer,
+         float(data.get('score') or 5), data.get('tags'), 1, user['id'], db.now(),
+         difficulty, analysis))
     audit(conn, user, 'QUESTION_CREATE', code, stem[:40])
     return {'id': cur.lastrowid, 'code': code}
 
@@ -313,6 +352,13 @@ def start_attempt(conn, user, quiz_id):
         except Exception:
             d['options_list'] = []
         items.append(d)
+    # v2.4 题目乱序（仅打乱题目先后，不动选项与标准答案映射，保证判分正确）
+    try:
+        if 'shuffle' in q.keys() and q['shuffle']:
+            import random
+            random.shuffle(items)
+    except Exception:
+        pass
     total = sum(x['score'] for x in items)
     return {'attempt_id': aid, 'quiz': dict(q), 'items': items, 'total_score': total}
 
@@ -331,28 +377,54 @@ def submit_attempt(conn, user, attempt_id, answers, assignment_id=None):
     score_sum = 0.0
     total = 0.0
     detail = []
+    has_pending = False
     for r in rows:
         total += r['score']
         raw = answers.get(str(r['question_id']), answers.get(r['question_id'], ''))
-        if r['type'] == 'ORDER':
+        raw = '' if raw is None else str(raw)
+        qtype = r['type']
+        grade_status = 'AUTO'
+        if qtype == 'ORDER':
             # 排序题顺序敏感：去空格/逗号后原样比较，不能走会对字母排序的 _norm
             _o = lambda s: ''.join((s or '').upper().replace(',', '').replace(' ', '').replace('，', ''))
-            ok = _o(r['answer']) == _o(raw)
+            ok = 1 if _o(r['answer']) == _o(raw) else 0
+            got = r['score'] if ok else 0
+        elif qtype in ('ESSAY', 'ENTRY'):
+            # 简答 / 分录案例题：不自动判分，先计 0 分并挂起，等教师批阅给分
+            ok, got, grade_status = 0, 0, 'PENDING'
+            has_pending = True
+        elif qtype == 'FILL':
+            # 填空题：归一化后精确匹配（标准答案可用 | 给多个等价答案）
+            ok = 1 if fill_match(r['answer'], raw) else 0
+            got = r['score'] if ok else 0
         else:
-            ok = judge(r['answer'], raw)
-        got = r['score'] if ok else 0
+            ok = 1 if judge(r['answer'], raw) else 0
+            got = r['score'] if ok else 0
         score_sum += got
-        conn.execute('INSERT INTO quiz_answers(attempt_id,question_id,answer,correct,score) VALUES(?,?,?,?,?)',
-                     (attempt_id, r['question_id'], raw, 1 if ok else 0, got))
-        detail.append({'question_id': r['question_id'], 'correct': ok, 'score': got})
-    conn.execute('UPDATE quiz_attempts SET submitted_at=?, score=?, total=?, status="SUBMITTED" WHERE id=?',
-                 (db.now(), score_sum, total, attempt_id))
+        conn.execute(
+            'INSERT INTO quiz_answers(attempt_id,question_id,answer,correct,score,grade_status) '
+            'VALUES(?,?,?,?,?,?)',
+            (attempt_id, r['question_id'], raw, ok, got, grade_status))
+        detail.append({'question_id': r['question_id'], 'correct': ok, 'score': got,
+                       'grade_status': grade_status})
+    grade_status = 'PENDING' if has_pending else 'DONE'
+    conn.execute(
+        'UPDATE quiz_attempts SET submitted_at=?, score=?, total=?, status="SUBMITTED", grade_status=? WHERE id=?',
+        (db.now(), score_sum, total, grade_status, attempt_id))
+    # v2.4：本卷可单独设置及格线，缺省回退全局参数 quiz_pass_score
     pass_score = float(param(conn, 'quiz_pass_score', '60'))
+    try:
+        qrow = conn.execute('SELECT pass_score FROM quizzes WHERE id=?', (att['quiz_id'],)).fetchone()
+        if qrow and qrow['pass_score']:
+            pass_score = float(qrow['pass_score'])
+    except Exception:
+        pass
     percent = round(score_sum / total * 100, 1) if total else 0
     passed = total > 0 and percent >= pass_score
-    # v1.7 成绩回写：及格且该测验关联了任务步骤时，自动完成对应实训步骤并复算任务分
+    # v1.7 成绩回写：及格且该测验关联了任务步骤时，自动完成对应实训步骤并复算任务分。
+    # v2.4：含待批主观题时暂不回写，待教师批阅终评后由批阅流程处理。
     linked = None
-    if passed:
+    if passed and not has_pending:
         has_map = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='quiz_task_map'").fetchone()
         if has_map:
             mp = conn.execute('SELECT * FROM quiz_task_map WHERE quiz_id=?', (att['quiz_id'],)).fetchone()
@@ -360,9 +432,11 @@ def submit_attempt(conn, user, attempt_id, answers, assignment_id=None):
                 from . import engine
                 linked = engine.mark_quiz_step(conn, user, mp['task_code'], mp['step_code'],
                                                attempt_id, percent, assignment_id)
-    audit(conn, user, 'QUIZ_SUBMIT', 'attempt:%s' % attempt_id, '%.0f/%.0f' % (score_sum, total))
+    audit(conn, user, 'QUIZ_SUBMIT', 'attempt:%s' % attempt_id,
+          '%.0f/%.0f%s' % (score_sum, total, '（含待批主观题）' if has_pending else ''))
     return {'attempt_id': attempt_id, 'score': score_sum, 'total': total,
-            'percent': percent, 'passed': passed, 'detail': detail, 'linked': linked}
+            'percent': percent, 'passed': passed, 'detail': detail, 'linked': linked,
+            'grade_status': grade_status, 'pending': has_pending}
 
 
 def _perms(conn, user):

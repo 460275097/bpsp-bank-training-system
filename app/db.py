@@ -862,9 +862,11 @@ CREATE TABLE IF NOT EXISTS questions (
   type TEXT NOT NULL,               -- SINGLE/MULTI/JUDGE
   stem TEXT NOT NULL,
   options TEXT,                     -- JSON 数组
-  answer TEXT NOT NULL,             -- SINGLE:A / MULTI:AB / JUDGE:T|F
+  answer TEXT NOT NULL,             -- SINGLE:A / MULTI:AB / JUDGE:T|F / 主观题为参考答案
   score REAL NOT NULL DEFAULT 5,
   tags TEXT,
+  difficulty TEXT NOT NULL DEFAULT 'NORMAL',  -- v2.4 难度 EASY/NORMAL/HARD
+  analysis TEXT,                    -- v2.4 答案解析
   enabled INTEGER NOT NULL DEFAULT 1,
   created_by INTEGER,
   created_at TEXT NOT NULL
@@ -879,6 +881,12 @@ CREATE TABLE IF NOT EXISTS quizzes (
   status TEXT NOT NULL DEFAULT 'DRAFT',   -- DRAFT/PUBLISHED/CLOSED
   start_at TEXT,
   end_at TEXT,
+  pass_score REAL NOT NULL DEFAULT 60,    -- v2.4 本卷及格线（百分比）
+  shuffle INTEGER NOT NULL DEFAULT 0,     -- v2.4 题目顺序乱序
+  show_analysis INTEGER NOT NULL DEFAULT 1,  -- v2.4 考后是否公布解析
+  allow_makeup INTEGER NOT NULL DEFAULT 1,   -- v2.4 是否允许教师安排补考
+  exam_mode TEXT NOT NULL DEFAULT 'ONLINE',  -- v2.4 ONLINE 在线 / UPLOADED 上传整卷 / OFFLINE 线下考试
+  paper_file_id INTEGER,                  -- v2.4 关联整卷文件
   created_by INTEGER,
   created_at TEXT NOT NULL
 );
@@ -900,7 +908,8 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
   submitted_at TEXT,
   score REAL,
   total REAL,
-  status TEXT NOT NULL DEFAULT 'OPEN',   -- OPEN/SUBMITTED
+  status TEXT NOT NULL DEFAULT 'OPEN',   -- OPEN/DOING/MAKEUP/SUBMITTED
+  grade_status TEXT NOT NULL DEFAULT 'DONE',  -- v2.4 DONE 已终评 / PENDING 含待批主观题
   UNIQUE(quiz_id, student_id)
 );
 
@@ -910,7 +919,10 @@ CREATE TABLE IF NOT EXISTS quiz_answers (
   question_id INTEGER NOT NULL,
   answer TEXT,
   correct INTEGER NOT NULL DEFAULT 0,
-  score REAL NOT NULL DEFAULT 0
+  score REAL NOT NULL DEFAULT 0,
+  grade_status TEXT NOT NULL DEFAULT 'AUTO',  -- v2.4 AUTO 客观自动 / PENDING 待教师批 / GRADED 已批
+  grader_id INTEGER,                          -- v2.4 批阅教师
+  teacher_comment TEXT                        -- v2.4 教师评语
 );
 
 -- 竞赛（v1.3）
@@ -936,6 +948,19 @@ CREATE TABLE IF NOT EXISTS contest_entries (
   created_at TEXT NOT NULL,
   UNIQUE(contest_id, student_id)
 );
+
+-- v2.4 教师上传的整卷文件（Word/PDF/图片/Excel 等；文件本体在 data/uploads/exam_papers）
+CREATE TABLE IF NOT EXISTS exam_paper_files (
+  id INTEGER PRIMARY KEY,
+  quiz_id INTEGER,
+  original_name TEXT NOT NULL,
+  stored_path TEXT NOT NULL,
+  ext TEXT,
+  size_bytes INTEGER DEFAULT 0,
+  mime TEXT,
+  uploaded_by INTEGER,
+  created_at TEXT NOT NULL
+);
 """
 
 
@@ -950,7 +975,29 @@ def connect(path=None):
         conn = sqlite3.connect(DB_PATH, timeout=15, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute('PRAGMA foreign_keys=ON')
+    _auto_migrate(conn, path or DB_PATH)
     return conn
+
+
+# v2.4：每个数据库文件在同一进程内只自动迁移一次（覆盖主库与租户库；迁移本身幂等）
+_MIGRATED_PATHS = set()
+
+
+def _auto_migrate(conn, path):
+    try:
+        rp = os.path.abspath(path)
+        if rp in _MIGRATED_PATHS:
+            return
+        # 全新库在 init_db 执行 SCHEMA 前 questions 尚不存在，此时跳过，交由 init_db 显式迁移
+        ready = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='questions'").fetchone()
+        if not ready:
+            return
+        from .migrate_v24 import migrate_v24
+        migrate_v24(conn)
+        _MIGRATED_PATHS.add(rp)
+    except Exception as _e:
+        print('v2.4 自动迁移跳过：%s' % _e)
 
 
 def now():
@@ -1518,6 +1565,15 @@ def init_db(force=False, path=None):
     except Exception as exc:
         import traceback
         print('v2.1 双角色体验修复（凭证库存补齐等）迁移失败：%s' % exc)
+        traceback.print_exc()
+    try:
+        from .migrate_v24 import migrate_v24
+        migrate_v24(conn)
+        conn.commit()
+        _MIGRATED_PATHS.add(os.path.abspath(target))
+    except Exception as exc:
+        import traceback
+        print('v2.4 考试与题库增强迁移失败：%s' % exc)
         traceback.print_exc()
     conn.close()
 

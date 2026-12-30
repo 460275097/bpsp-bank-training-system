@@ -7,6 +7,7 @@ import urllib.parse
 
 from . import db, engine, market, loan, compliance, trade, ops, teach as teach_mod, settle, retail, classroom, reports, gl, risk, tenant
 from . import voucher_mgmt
+from . import exam_v24
 from . import core as core_mod
 from .core import (SESSIONS, BizError, audit, can, get_user, login, logout, money, oplog,
                    param, perms_of, require, today, yuan, branch_day)
@@ -59,6 +60,8 @@ _TEACHER_WRITE_ALLOW = [
     r'^/api/v19/packs/apply$', r'^/api/v19/gradebook/weights$', r'^/api/v19/learn/read$',
     r'^/api/v17/quiz/questions/import$', r'^/api/v17/quiz/map$', r'^/api/v17/practical/grade$',
     r'^/api/v18/panorama/view$',
+    # —— v2.4 题库与考试增强（教师教学写：题库文件解析 / 整卷存档 / 线下录分 / 主观题批阅 / 考试设置）——
+    r'^/api/v24/quiz/parse-file$', r'^/api/v24/exam/',
 ]
 _TEACHER_WRITE_ALLOW_RX = [re.compile(p) for p in _TEACHER_WRITE_ALLOW]
 _TEACHER_BLOCK_MSG = (
@@ -1317,6 +1320,59 @@ def api_makeup_allow(ctx, qid, sid):
     return classroom.makeup_allow(ctx.conn, ctx.user, int(qid), int(sid))
 
 
+# ================================================================ v2.4 题库与考试增强
+@route('POST', r'/api/v24/quiz/parse-file')
+def api_v24_quiz_parse(ctx):
+    return exam_v24.parse_question_file(ctx.conn, ctx.user, ctx.body)
+
+
+@route('POST', r'/api/v24/exam/paper/upload')
+def api_v24_paper_upload(ctx):
+    return exam_v24.save_paper(ctx.conn, ctx.user, ctx.body)
+
+
+@route('GET', r'/api/v24/exam/paper/list')
+def api_v24_paper_list(ctx):
+    qid = ctx.q('quiz_id')
+    return exam_v24.list_papers(ctx.conn, ctx.user, int(qid) if qid else None)
+
+
+@route('GET', r'/api/v24/exam/paper/(\d+)/download')
+def api_v24_paper_download(ctx, fid):
+    return exam_v24.get_paper(ctx.conn, ctx.user, int(fid))
+
+
+@route('POST', r'/api/v24/exam/create')
+def api_v24_exam_create(ctx):
+    return exam_v24.create_paper_exam(ctx.conn, ctx.user, ctx.body)
+
+
+@route('POST', r'/api/v24/exam/offline-score')
+def api_v24_offline_score(ctx):
+    return exam_v24.save_offline_score(ctx.conn, ctx.user, ctx.body)
+
+
+@route('GET', r'/api/v24/exam/pending')
+def api_v24_pending(ctx):
+    cid = ctx.q('class_id')
+    return exam_v24.pending_list(ctx.conn, ctx.user, int(cid) if cid else None)
+
+
+@route('GET', r'/api/v24/exam/attempt/(\d+)/grading')
+def api_v24_grading(ctx, aid):
+    return exam_v24.attempt_grading(ctx.conn, ctx.user, int(aid))
+
+
+@route('POST', r'/api/v24/exam/answer/(\d+)/grade')
+def api_v24_grade(ctx, ans_id):
+    return exam_v24.grade_answer(ctx.conn, ctx.user, int(ans_id), ctx.body)
+
+
+@route('POST', r'/api/v24/exam/quiz/(\d+)/settings')
+def api_v24_settings(ctx, qid):
+    return exam_v24.update_settings(ctx.conn, ctx.user, int(qid), ctx.body)
+
+
 # ================================================================ v1.3 报表中心
 @route('GET', r'/api/reports/overview')
 def api_report_overview(ctx):
@@ -1458,7 +1514,7 @@ def api_classroom_day_board(ctx):
 @route('GET', r'/api/ping')
 def api_ping(ctx):
     """轻量探活：前端在断线时轮询此接口判断服务是否恢复。"""
-    return {'ok': True, 'app': 'BPSP', 'version': '2.3.0', 'portable': True,
+    return {'ok': True, 'app': 'BPSP', 'version': '2.4.0', 'portable': True,
             'instance': os.environ.get('BPSP_INSTANCE_ID', ''),
             'business_date': core_mod.today()}
 
