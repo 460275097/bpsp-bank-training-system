@@ -188,22 +188,59 @@ class _Server(ThreadingHTTPServer):
 
 
 def run(port=None, open_browser=True):
+    from . import sync_common
+    cfg = sync_common.load_config()
     db.init_db()
     try:
         from .voucher_mgmt import migrate_all_tenants
         migrate_all_tenants()
     except Exception:
         pass
-    port = port or int(os.environ.get('BPSP_PORT') or free_port())
-    srv = _Server(('127.0.0.1', port), Handler)
-    url = 'http://127.0.0.1:%d/' % port
-    print('=' * 60)
-    print(' 商业银行综合业务仿真实训平台 v2.4（便携版）已启动')
-    print(' 访问地址: %s' % url)
+    port = port or cfg.get('port') or int(os.environ.get('BPSP_PORT') or free_port())
+    host = os.environ.get('BPSP_HOST') or cfg.get('host') or (
+        '0.0.0.0' if cfg.get('mode') == sync_common.MODE_CENTER else '127.0.0.1')
+    srv = _Server((host, port), Handler)
+    local_url = 'http://127.0.0.1:%d/' % port
+    lan_ip = sync_common.lan_ip()
+    lan_url = 'http://%s:%d/' % (lan_ip, port)
+    # 记录本次真实监听端口/局域网地址，供教师端“学生机接入地址”提示使用（避免误显示默认端口）
+    os.environ['BPSP_ACTUAL_PORT'] = str(port)
+    os.environ['BPSP_ACTUAL_LAN_URL'] = lan_url
+    public_url = (os.environ.get('BPSP_PUBLIC_URL') or '').strip().rstrip('/')
+    mode_cn = {'standalone': '单机版', 'center': '多机中心（教师机/学校服务器）',
+               'student': '学生机（可离线做题·自动同步）'}.get(cfg.get('mode'), '单机版')
+    print('=' * 64)
+    print(' 商业银行综合业务仿真实训平台 BPSP v2.5 已启动  [%s]' % mode_cn)
+    print(' 本机访问: %s' % local_url)
+    if cfg.get('mode') == sync_common.MODE_CENTER:
+        code = ''
+        try:
+            c = db.connect(None)
+            try:
+                from . import sync_center
+                code = sync_center.ensure_center(c)
+            finally:
+                c.close()
+        except Exception:
+            code = '（登录教师端“多机管控中心”查看）'
+        print(' 局域网访问（学生机填写的中心地址）: %s' % lan_url)
+        if public_url:
+            print(' 对外访问地址（BPSP_PUBLIC_URL，学生机校外填写）: %s' % public_url)
+        print(' 班级激活码: %s' % code)
+        print(' 提示: 首次监听所有网卡，如弹出 Windows 防火墙提示请点“允许访问”。')
+    elif cfg.get('mode') == sync_common.MODE_STUDENT:
+        print(' 学生机模式: 未连接中心时可离线做题；在网页“多机同步”里填教师中心地址与激活码。')
     print(' 数据库  : %s' % db.DB_PATH)
-    print('=' * 60)
+    print('=' * 64)
     if open_browser:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        threading.Timer(1.0, lambda: webbrowser.open(local_url)).start()
+    # v2.5 学生机/单机启动后台同步代理（未配置中心时自动空转）；中心端不启动学生代理
+    if cfg.get('mode') != sync_common.MODE_CENTER:
+        try:
+            from . import sync_agent
+            sync_agent.start_agent()
+        except Exception as _e:
+            print('同步代理启动跳过：%s' % _e)
     try:
         srv.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

@@ -9,7 +9,7 @@ import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
-DATE = '2026-12-30'
+DATE = '2026-12-31'
 
 META = {
     '01': dict(out='01-学生手册-普通柜员.html', role='学生 · 普通柜员', account='teller01 / Bank@123',
@@ -26,10 +26,10 @@ META = {
                sub='客户尽调、贷款全流程与 E35/E36 拓展任务主考'),
     '05': dict(out='05-教师手册.html', role='教师', account='teacher / Teach@123',
                title='教师操作手册', color='#be123c',
-               sub='四通道布置 SOP、考试增强、P0 监控、学情评价与课堂演示'),
+               sub='多机管控中心：批量建号/营业强控/统一考试强收/布置下发/汇聚成绩册，以及四通道 SOP 与学情评价'),
     '06': dict(out='06-系统管理员手册.html', role='系统管理员', account='admin / Admin@123',
                title='系统管理员操作手册', color='#15803d',
-               sub='用户权限、多租户、审计、数据迁移、部署运维与打包'),
+               sub='三模式部署、多机同步运维、用户权限、数据迁移备份、安全与打包'),
 }
 
 CSS = """
@@ -74,20 +74,20 @@ strong{color:#0f172a}
 DOC = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>__TITLE__ · BPSP v2.4.0</title>
+<title>__TITLE__ · BPSP v2.5.0</title>
 <style>__CSS__</style></head>
 <body><div class="layout">
-<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.5.0</div>
 <div class="ver">__ROLE__</div>
 <a href="index.html">📚 返回手册总目录</a>
 __TOC__
 </nav>
 <main>
 <section class="cover">
-<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · __DATE__</div>
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.5.0 · __DATE__</div>
 <h1>__TITLE__</h1>
 <div class="sub">__SUB__</div>
-<div class="meta"><span>适用身份：__ROLE__</span><span>演示账号：__ACCOUNT__</span><span>版本：v2.4.0</span><span>日期：__DATE__</span></div>
+<div class="meta"><span>适用身份：__ROLE__</span><span>演示账号：__ACCOUNT__</span><span>版本：v2.5.0</span><span>日期：__DATE__</span></div>
 </section>
 __BODY__
 </main></div>
@@ -96,7 +96,7 @@ __BODY__
 
 INDEX = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>BPSP v2.4.0 六册操作手册 · 总目录</title>
+<title>BPSP v2.5.0 六册操作手册 · 总目录</title>
 <style>
 body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#eef2ff,#f8fafc);color:#0f172a}
 .wrap{max-width:1080px;margin:0 auto;padding:54px 24px 70px}
@@ -113,10 +113,11 @@ h1{font-size:32px;margin:0 0 6px}.lead{color:#475569;margin-bottom:8px}
 </style></head><body><div class="wrap">
 <h1>BPSP 商业银行综合业务仿真实训平台</h1>
 <div class="lead">学生（普通柜员 / 综合柜员 / 会计 / 客户经理）· 教师 · 系统管理员 六册独立操作手册</div>
-<span class="ver">v2.4.0 · 2026-12-30 · 离线 HTML</span>
+<span class="ver">v2.5.0 · 2026-12-30 · 离线 HTML</span>
 <div class="grid">__CARDS__</div>
 <div class="note">使用说明：点击卡片打开对应手册，左侧目录可快速跳转，支持浏览器打印 / 另存为 PDF（若随包提供 PDF，可打开 <code>pdf/</code> 目录）。
-本手册对应 v2.4.0：新增七项 P0 柜面业务教学三件套（任务 E31–E36、12 情景、第 17–26 章、48 题、第 6 个开课包）与考试增强（题库导入 / 整卷上传 / 线下录分 / 主观题批阅）。
+本手册对应 v2.5.0：新增“多机同步与教学强管控”——教师批量建号（初始密码 12345678）、激活码接入、营业开门 / 关门 / 日终强控、统一开考与到点强收、任务 / 学习 / 测验 / 情景 / 通知下发、汇聚成绩册 / 批阅 / CSV、设备 ACK 与吊销，支持学生机断网做题、联网自动汇总（详见各册末章与 <code>docs/DEPLOY-v2.5.md</code>）。<br/>
+v2.4 内容保留：七项 P0 柜面业务教学三件套（任务 E31–E36、12 情景、第 17–26 章、48 题、第 6 个开课包）与考试增强（题库导入 / 整卷上传 / 线下录分 / 主观题批阅）。
 系统内全部客户、账号、金额均为虚构教学数据。</div>
 </div></body></html>"""
 

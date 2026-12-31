@@ -46,7 +46,7 @@ if not FROZEN:
     sys.path.insert(0, BASE)
 INSTANCE_ID = hashlib.sha256(os.path.normcase(os.path.abspath(BASE)).encode('utf-8')).hexdigest()[:12]
 URL_TITLE = '商业银行综合业务仿真实训平台'
-VERSION = '2.4.0'
+VERSION = '2.5.0'
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -411,9 +411,26 @@ def do_stop():
     return 0
 
 
+def _apply_sync_env(args):
+    """v2.5：把多机模式/中心连接参数透传到环境变量；spawn 的 --serve 子进程经 env 继承。"""
+    flag_mode = {'--center': 'center', '--student': 'student', '--standalone': 'standalone'}
+    for flag, mode in flag_mode.items():
+        if flag in args:
+            os.environ['BPSP_MODE'] = mode
+    value_map = (('--host', 'BPSP_HOST'), ('--center-url', 'BPSP_CENTER_URL'),
+                 ('--class-code', 'BPSP_CLASS_CODE'), ('--student-no', 'BPSP_STUDENT_NO'),
+                 ('--device-name', 'BPSP_DEVICE_NAME'))
+    for flag, env_key in value_map:
+        if flag in args:
+            i = args.index(flag)
+            if i + 1 < len(args) and not args[i + 1].startswith('--'):
+                os.environ[env_key] = args[i + 1]
+
+
 def launcher_main():
     args = list(sys.argv[1:])
     no_browser = '--no-browser' in args
+    _apply_sync_env(args)
 
     if '--stop' in args:
         return do_stop()
@@ -442,7 +459,7 @@ def launcher_main():
         return 0
 
     log('=' * 56)
-    log('商业银行综合业务仿真实训平台 v2.1 便携版启动（instance=%s）' % INSTANCE_ID)
+    log('商业银行综合业务仿真实训平台 v2.5 便携版启动（instance=%s）' % INSTANCE_ID)
     log('程序目录：%s' % BASE)
     log('数据目录：%s' % DATA_DIR)
 
@@ -456,8 +473,16 @@ def launcher_main():
             open_url(url)
         return 0
 
-    # 启动新的守护进程：8776 若被旧版占用会自动顺延
-    port = pick_free_port(8776)
+    # 启动新的守护进程：默认 8776 被占用自动顺延；显式 --port（如教师中心 8780）时优先使用
+    if '--port' in args:
+        try:
+            port = int(args[args.index('--port') + 1])
+            if not port_free(port):
+                port = pick_free_port(port)
+        except Exception:
+            port = pick_free_port(8776)
+    else:
+        port = pick_free_port(8776)
     token = secrets.token_hex(24)
     with open(TOKEN_PATH, 'w', encoding='utf-8') as f:
         f.write(token)

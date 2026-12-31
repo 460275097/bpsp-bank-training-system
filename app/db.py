@@ -995,9 +995,11 @@ def _auto_migrate(conn, path):
             return
         from .migrate_v24 import migrate_v24
         migrate_v24(conn)
+        from .migrate_v25 import migrate_v25
+        migrate_v25(conn)
         _MIGRATED_PATHS.add(rp)
     except Exception as _e:
-        print('v2.4 自动迁移跳过：%s' % _e)
+        print('v2.4/v2.5 自动迁移跳过：%s' % _e)
 
 
 def now():
@@ -1574,6 +1576,15 @@ def init_db(force=False, path=None):
     except Exception as exc:
         import traceback
         print('v2.4 考试与题库增强迁移失败：%s' % exc)
+        traceback.print_exc()
+    try:
+        from .migrate_v25 import migrate_v25
+        migrate_v25(conn)
+        conn.commit()
+        _MIGRATED_PATHS.add(os.path.abspath(target))
+    except Exception as exc:
+        import traceback
+        print('v2.5 多机同步迁移失败：%s' % exc)
         traceback.print_exc()
     conn.close()
 

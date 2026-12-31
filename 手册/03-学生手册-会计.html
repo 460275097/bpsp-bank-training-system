@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>学生操作手册（三）会计 · BPSP v2.4.0</title>
+<title>学生操作手册（三）会计 · BPSP v2.5.0</title>
 <style>
 :root{--brand:#7c3aed;}
 *{box-sizing:border-box}
@@ -41,17 +41,17 @@ strong{color:#0f172a}
 @media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
 </style></head>
 <body><div class="layout">
-<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.5.0</div>
 <div class="ver">学生 · 会计</div>
 <a href="index.html">📚 返回手册总目录</a>
-<a href="#sec1">第一章　角色定位与手册用法</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　会计核算中心与会计分录</a><a href="#sec4">第四章　账户生命周期与账务管理</a><a href="#sec5">第五章　P0 新业务的会计处理要点</a><a href="#sec6">第六章　日终轧账、对账与总账</a><a href="#sec7">第七章　会计档案与凭证</a><a href="#sec8">第八章　学习、情景、测验与考核</a><a href="#sec9">第九章　常见问题与错误码</a><a href="#sec10">附录　会计速查</a>
+<a href="#sec1">第一章　角色定位与手册用法</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　会计核算中心与会计分录</a><a href="#sec4">第四章　账户生命周期与账务管理</a><a href="#sec5">第五章　P0 新业务的会计处理要点</a><a href="#sec6">第六章　日终轧账、对账与总账</a><a href="#sec7">第七章　会计档案与凭证</a><a href="#sec8">第八章　学习、情景、测验与考核</a><a href="#sec9">第九章　常见问题与错误码</a><a href="#sec10">附录　会计速查</a><a href="#sec11">v2.5 学生机多机同步、作业接收与统一考试（所有学生岗位适用）</a>
 </nav>
 <main>
 <section class="cover">
-<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.5.0 · 2026-12-31</div>
 <h1>学生操作手册（三）会计</h1>
 <div class="sub">会计分录、科目计息、对账与账户生命周期账务</div>
-<div class="meta"><span>适用身份：学生 · 会计</span><span>演示账号：account01 / Bank@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+<div class="meta"><span>适用身份：学生 · 会计</span><span>演示账号：account01 / Bank@123</span><span>版本：v2.5.0</span><span>日期：2026-12-31</span></div>
 </section>
 <h2 id="sec1">第一章　角色定位与手册用法</h2>
 <p>会计岗学生（演示账号 <code>account01</code>，密码 <code>Bank@123</code>）在仿真实训中负责<strong>账户会计核算、会计分录核对、计息与手续费核算、对账、日终轧账协同与会计档案管理</strong>，并办理账户信息变更、销户余额结转等偏账务的业务。会计主管 <code>chief01</code> 负责大额/特殊业务授权、总账期初录入、试算平衡与锁定；本手册同时说明二者分工。</p>
@@ -101,6 +101,27 @@ strong{color:#0f172a}
 <table><thead><tr><th>现象</th><th>原因/处理</th></tr></thead><tbody><tr><td>分录借贷不平/提交被拒</td><td>后端强制平衡，检查金额与科目；正常页面提交不会出现，多为异常数据</td></tr><tr><td>总账不能录入期初/锁定</td><td>会计岗只读，请换 <code>chief01</code> 或 <code>teacher</code></td></tr><tr><td>销户被拒</td><td>存在冻结、在途、未结清定期/贷款、未缴回凭证或未填转入账户</td></tr><tr><td>提前支取利息与预期不同</td><td>未做通知预约按活期；通知日/支取日不满足通知期限</td></tr><tr><td>缴费后找不到资金去向</td><td>先入 <code>2021 代理业务负债</code>，划付收费单位后结清，可在分录联查</td></tr><tr><td><code>DAY_CLOSED</code></td><td>已关账，请教师重新开门/进入下一营业日</td></tr><tr><td><code>READ_ONLY_ROLE</code>/403</td><td>权限不足，换对应岗位账号</td></tr><tr><td>账户下拉为空</td><td>用账户 ID 输入，或先在账户管理确认账户</td></tr><tr><td>学习不得分</td><td>未点“标记已学”，或教师未布置聚焦任务</td></tr></tbody></table>
 <h2 id="sec10">附录　会计速查</h2>
 <ul><li>账号 <code>account01 / Bank@123</code>；主管 <code>chief01 / Bank@123</code>；教师 <code>teacher / Teach@123</code>。</li><li>常用科目：<code>201101</code> 活期储蓄存款、<code>201104</code> 定期存款、<code>2021</code> 代理业务负债、<code>6021</code> 手续费收入、<code>6511</code> 利息支出。</li><li>P0 单号前缀：CERT/NCD/CC（信用卡）/BILLER/CMP/ACCT/EWD，可在交易流水与会计核算中心联查。</li><li>数据：<code>data\bpsp.db</code>、<code>data\tenants\</code>；备份先停服务再复制整个 <code>data</code>；恢复出厂将 <code>data</code> 改名后重启。</li></ul>
+<hr/>
+<h2 id="sec11">v2.5 学生机多机同步、作业接收与统一考试（所有学生岗位适用）</h2>
+<blockquote>本章为 v2.5 新增，普通柜员、综合柜员、会计、客户经理四册通用。机房上课采用“每人一台学生机 EXE + 教师中心统一管控”，你的本机数据与其他同学相互独立，做题成绩会自动汇总给老师。</blockquote>
+<h3>1. 第一次使用：激活并登录（仅需一次）</h3>
+<ol><li>双击打开 <code>BPSP-v2.5-portable.exe</code>，等待浏览器打开登录页。</li><li>在登录页下方找到 <strong>“学生机首次使用：填写教师中心信息进行激活（仅需一次）”</strong>，按老师给的信息填写：</li><li><strong>教师中心地址</strong>：形如 <code>http://192.168.x.x:8780</code>（<strong>不要</strong>填 <code>127.0.0.1</code>，那指学生机自己）；</li><li><strong>班级激活码</strong>：老师管控首页的 8 位码；</li><li><strong>学号 / 姓名账号</strong>：老师批量建号的账号，如 <code>2026001</code> 或 <code>张三</code>；</li><li><strong>密码</strong>：初始密码 <code>12345678</code>；</li><li><strong>本机名称</strong>：可选，如 <code>机房-01</code>。</li><li>点 <strong>激活并创建本机账号</strong>，提示成功后登录框会自动填好账号密码，直接点 <strong>登录系统</strong>。</li><li>以后打开软件会自动连接老师中心，无需再次激活；重装或换电脑才需要重新激活。</li></ol>
+<h3>2. “我的同步·作业·考试”页面</h3>
+<p>登录后点左侧菜单底部 <strong>“多机同步（v2.5）→ 我的同步·作业·考试”</strong>：</p>
+<ul><li>顶部状态胶囊：绿色 <strong>“已连接教师中心 · 自动同步中”</strong>；若显示黄色“暂时连不上中心”，说明当前断网，<strong>仍可正常做题</strong>，恢复后会自动补报。</li><li>信息行显示中心地址、本人姓名、<strong>待上报条数</strong>、上次同步时间；右上角有 <strong>立即同步</strong> 与 <strong>同步设置</strong>（改中心地址 / 重新激活）。</li><li><strong>网点营业状态卡</strong>：显示“营业中”或“已关门 / 已日终锁定”。</li><li><strong>统一考试卡片</strong>：老师开考后出现在这里，带倒计时与 <strong>进入考试</strong> 按钮。</li><li>下方三个标签：<strong>教师布置 / 作业</strong>、<strong>我的成绩与批阅</strong>、<strong>同步与离线说明</strong>。</li></ul>
+<h3>3. 营业锁定时怎么办</h3>
+<ul><li>老师 <strong>开门营业</strong> 后，状态为“营业中”，可以正常办理存取款、转账等柜面业务。</li><li>老师 <strong>立即关门 / 日终结账</strong> 后，页面顶部与同步中心会出现红色锁定提示，此时<strong>下一笔柜面交易将被系统拒绝</strong>（提示“未开门 / 已结账，不能办理”），这是老师的统一课堂控制，不是软件故障。</li><li>关门后仍可查看 / 完成老师布置的学习、作业、情景，也可参加已下发的考试；等老师重新开门后再办理柜面交易。</li></ul>
+<h3>4. 接收与完成老师布置</h3>
+<p>在 <strong>教师布置 / 作业</strong> 标签中，会收到老师发布的：</p>
+<ul><li><strong>实训任务</strong>（如 E31 个人存款证明）、<strong>学习内容</strong>（如第 17 章）、<strong>情景实训</strong>、<strong>测验 / 开课包</strong>、<strong>课堂通知</strong>；</li><li>每张卡片显示类型徽标、标题、要求说明、关联编号、截止时间与接收时间；</li><li>完成后可点 <strong>标记已完成</strong>，状态会上报老师；老师也能在成绩册看到你的任务与成果。</li></ul>
+<h3>5. 统一考试规则（务必阅读）</h3>
+<ol><li>老师统一开考后，在同步中心点考试卡片的 <strong>进入考试</strong>，进入全屏考试器。</li><li>顶部显示考试名称、题目数、时长与 <strong>剩余时间</strong>；题目为单选、多选、判断，点选选项即可，<strong>答案会自动暂存</strong>（也可点“暂存答案”）。</li><li>可提前点右下角 <strong>交卷</strong> 并确认；<strong>倒计时到 0 会自动交卷</strong>。</li><li><strong>即使考试期间断网，也不影响作答与到点交卷</strong>：考试按老师设定的截止时间在本机计时，到点强制交卷并由系统自动判客观题，联网后把成绩补报给老师。</li><li>老师也可能在后台 <strong>立即强制收卷</strong>，收到指令后你的考试会被统一结束。</li><li>交卷后客观题即时出分；若含老师批阅题，最终成绩与评语以老师在“我的成绩与批阅”回写为准。</li></ol>
+<h3>6. 查看成绩与教师评语</h3>
+<p>打开 <strong>我的成绩与批阅</strong> 标签，可看到老师批阅 / 调分后回写的项目、分数、评语、批阅教师与时间；老师在汇聚成绩册的总评由任务、测验、情景、考勤按权重合成。</p>
+<h3>7. 离线使用与恢复联网</h3>
+<ul><li><strong>断网时能做</strong>：登录本机账号、办理已开放的柜面业务、完成已下发的作业 / 学习 / 情景、参加已下发且未到截止时间的统一考试（到点本机自动收卷）、查看已收到的批阅。</li><li><strong>断网时不能即时收到</strong>：老师在你断网期间<strong>新发布</strong>的作业、新考试、新的开门 / 关门指令，会在恢复联网后自动补收、按顺序执行。</li><li><strong>恢复联网后</strong>：待发成果自动补报（不会重复计分），积压的布置 / 考试 / 营业状态自动同步；可点一次 <strong>立即同步</strong> 加速。</li><li>若机房电脑有还原卡，重启后激活与本机数据可能被还原，请按机房老师要求把数据保存在指定分区 / U 盘。</li></ul>
+<h3>8. 学生常见问题</h3>
+<ul><li><strong>激活提示连不上 / 激活码错误</strong>：核对中心地址是老师教师机的局域网 IP（不是 <code>127.0.0.1</code>）、激活码与老师首页一致、教师中心已启动且防火墙放行；询问老师是否重置过激活码。</li><li><strong>登录提示账号或密码错误</strong>：确认用的是老师名册里的相同学号 / 姓名，初始密码 <code>12345678</code>；若老师重置过密码，用新密码，或在“同步设置”重新激活。</li><li><strong>成绩没到老师那里</strong>：看顶部是否“已连接”、待上报是否为 0，点“立即同步”后稍等；确认激活账号与老师名册一致。</li><li><strong>考试中途关机 / 闪退</strong>：重新打开软件进入同一考试，已自动暂存的答案仍在；若已到截止时间，系统会按已保存答案交卷。</li></ul>
 </main></div>
 <div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
 </body></html>

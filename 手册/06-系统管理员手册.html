@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>系统管理员操作手册 · BPSP v2.4.0</title>
+<title>系统管理员操作手册 · BPSP v2.5.0</title>
 <style>
 :root{--brand:#15803d;}
 *{box-sizing:border-box}
@@ -41,17 +41,17 @@ strong{color:#0f172a}
 @media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
 </style></head>
 <body><div class="layout">
-<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.5.0</div>
 <div class="ver">系统管理员</div>
 <a href="index.html">📚 返回手册总目录</a>
-<a href="#sec1">第一章　系统管理员角色定位</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　机构与网点管理</a><a href="#sec4">第四章　用户、角色与权限</a><a href="#sec5">第五章　业务参数与数据字典</a><a href="#sec6">第六章　教学环境（多租户 `tenants`）</a><a href="#sec7">第七章　审计日志 `audit`</a><a href="#sec8">第八章　数据管理、迁移与行情面板</a><a href="#sec9">第九章　部署、启动与运维</a><a href="#sec10">第十章　打包与源码交付（运维/教师进阶）</a><a href="#sec11">第十一章　安全与合规</a><a href="#sec12">第十二章　常见问题（管理员）</a><a href="#sec13">附录 A　内置账号速查</a><a href="#sec14">附录 B　v2.4 关键数据对象</a>
+<a href="#sec1">第一章　系统管理员角色定位</a><a href="#sec2">第二章　登录、界面与功能地图</a><a href="#sec3">第三章　机构与网点管理</a><a href="#sec4">第四章　用户、角色与权限</a><a href="#sec5">第五章　业务参数与数据字典</a><a href="#sec6">第六章　教学环境（多租户 `tenants`）</a><a href="#sec7">第七章　审计日志 `audit`</a><a href="#sec8">第八章　数据管理、迁移与行情面板</a><a href="#sec9">第九章　部署、启动与运维</a><a href="#sec10">第十章　打包与源码交付（运维/教师进阶）</a><a href="#sec11">第十一章　安全与合规</a><a href="#sec12">第十二章　常见问题（管理员）</a><a href="#sec13">附录 A　内置账号速查</a><a href="#sec14">附录 B　v2.4 关键数据对象</a><a href="#sec15">v2.5 三种运行模式、部署运维与数据边界（管理员）</a>
 </nav>
 <main>
 <section class="cover">
-<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.5.0 · 2026-12-31</div>
 <h1>系统管理员操作手册</h1>
-<div class="sub">用户权限、多租户、审计、数据迁移、部署运维与打包</div>
-<div class="meta"><span>适用身份：系统管理员</span><span>演示账号：admin / Admin@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+<div class="sub">三模式部署、多机同步运维、用户权限、数据迁移备份、安全与打包</div>
+<div class="meta"><span>适用身份：系统管理员</span><span>演示账号：admin / Admin@123</span><span>版本：v2.5.0</span><span>日期：2026-12-31</span></div>
 </section>
 <h2 id="sec1">第一章　系统管理员角色定位</h2>
 <p>系统管理员账号 <code>admin / Admin@123</code> 负责 BPSP 的<strong>机构与用户、角色权限、业务参数、教学环境（多租户）、审计日志、行情数据、部署运维与备份升级</strong>，不承担日常教学业务办理。管理员账号不受教师写守卫限制，但应遵循最小权限原则，教学业务尽量由对应岗位账号完成，以便留痕与评分准确。</p>
@@ -118,6 +118,25 @@ strong{color:#0f172a}
 <table><thead><tr><th>身份</th><th>账号</th><th>密码</th></tr></thead><tbody><tr><td>教师</td><td><code>teacher</code></td><td><code>Teach@123</code></td></tr><tr><td>系统管理员</td><td><code>admin</code></td><td><code>Admin@123</code></td></tr><tr><td>普通柜员</td><td><code>teller01</code></td><td><code>Bank@123</code></td></tr><tr><td>综合柜员</td><td><code>teller02</code></td><td><code>Bank@123</code></td></tr><tr><td>会计</td><td><code>account01</code></td><td><code>Bank@123</code></td></tr><tr><td>客户经理</td><td><code>loan01</code></td><td><code>Bank@123</code></td></tr><tr><td>授权主管</td><td><code>chief01</code></td><td><code>Bank@123</code></td></tr><tr><td>风险经理</td><td><code>risk01</code></td><td><code>Bank@123</code></td></tr><tr><td>班级学生</td><td><code>stu2201001–006</code></td><td><code>Bank@123</code></td></tr><tr><td>银行卡交易密码</td><td>—</td><td><code>111111</code></td></tr></tbody></table>
 <h2 id="sec14">附录 B　v2.4 关键数据对象</h2>
 <ul><li>新表：<code>p0_orders</code>（统一业务单，payload/result 存 JSON）、<code>p0_events</code>（状态流转留痕）、<code>biller_catalog</code>（10 类缴费单位）。</li><li>教学内容：任务 E31–E36、题 Q2401–Q2448、情景 <code>SC-*</code> 12 个、章节 <code>hb-v24-17..26</code>、开课包 <code>pack-p0-v24</code>。</li><li>评分：<code>task_assignments</code>（含 <code>is_focus</code>）、<code>task_step_logs</code>、<code>auto_score/score_details</code>；主观题批阅与终评回写任务步骤。</li><li>业务码：CERT 存款证明、NCD 通知/协定/大额存单、CREDIT 信用卡、BILLER 缴费、COMPLAINT 投诉、ACCT 变更销户、EWD 提前支取。</li><li>常用科目：<code>201101</code> 活期储蓄存款、<code>201104</code> 定期存款、<code>2021</code> 代理业务负债、<code>6021</code> 手续费收入、<code>6511</code> 利息支出。</li></ul>
+<hr/>
+<h2 id="sec15">v2.5 三种运行模式、部署运维与数据边界（管理员）</h2>
+<blockquote>本章面向系统管理员 / 机房管理员。完整图文与 Linux/Nginx/HTTPS 配置见随包 <strong><code>docs/DEPLOY-v2.5.md</code>《多机同步与部署方案 v2.5》</strong>。</blockquote>
+<h3>1. 一套代码三种模式</h3>
+<table><thead><tr><th>模式</th><th>启动</th><th>监听</th><th>数据库</th><th>用途</th></tr></thead><tbody><tr><td>单机 <code>standalone</code></td><td>双击 EXE / <code>python run_bpsp.py</code></td><td><code>127.0.0.1:8776</code>（占用自动顺延）</td><td>本机 <code>data\bpsp.db</code></td><td>单机练习、演示（等同 v2.4）</td></tr><tr><td>中心 <code>center</code></td><td>加 <code>--center --port 8780</code></td><td>中心建议 <code>0.0.0.0:8780</code></td><td>中心库（名册 / 命令 / 汇聚成绩）</td><td>教师机或学校服务器</td></tr><tr><td>学生 <code>student</code></td><td>加 <code>--student</code>（或默认）</td><td><code>127.0.0.1:8776</code></td><td>学生本机库（可离线）</td><td>每台学生机</td></tr></tbody></table>
+<h3>2. 命令行参数与环境变量</h3>
+<table><thead><tr><th>参数</th><th>环境变量</th><th>说明</th></tr></thead><tbody><tr><td><code>--center/--student/--standalone</code></td><td><code>BPSP_MODE</code></td><td>切换运行模式</td></tr><tr><td><code>--host</code></td><td><code>BPSP_HOST</code></td><td>监听地址；中心局域网 / 服务器用 <code>0.0.0.0</code>，仅本机用 <code>127.0.0.1</code></td></tr><tr><td><code>--port</code></td><td><code>BPSP_PORT</code></td><td>端口；中心建议固定 <code>8780</code></td></tr><tr><td><code>--center-url</code></td><td><code>BPSP_CENTER_URL</code></td><td>学生机中心地址，如 <code>http://192.168.0.194:8780</code></td></tr><tr><td><code>--class-code</code></td><td><code>BPSP_CLASS_CODE</code></td><td>预置班级激活码</td></tr><tr><td><code>--student-no</code></td><td><code>BPSP_STUDENT_NO</code></td><td>预置学号 / 账号</td></tr><tr><td><code>--device-name</code></td><td><code>BPSP_DEVICE_NAME</code></td><td>预置本机名称</td></tr><tr><td>——</td><td><code>BPSP_DATA_DIR</code></td><td><strong>数据目录</strong>（数据库、<code>bpsp_config.json</code>、日志），服务器建议显式指定</td></tr><tr><td>——</td><td><code>BPSP_PUBLIC_URL</code></td><td>中心对外正式地址（域名 / HTTPS），显示在教师首页</td></tr></tbody></table>
+<p>优先级：命令行参数 ＞ 环境变量 ＞ <code>data\bpsp_config.json</code> 配置文件。学生机激活后，中心地址与设备令牌保存在 <code>data\bpsp_config.json</code>。</p>
+<h3>3. Windows 部署与开机自启</h3>
+<ul><li><strong>教师机 / 机房专用机</strong>：EXE 快捷方式目标追加 <code>--center --port 8780</code>；防火墙放行 TCP 8780（专用网络）；固定内网 IP。</li><li><strong>长期运行的 Windows 服务器</strong>：用“任务计划程序”创建“计算机启动时 / 不管用户是否登录都运行”的任务，程序填 EXE、参数填 <code>--center --port 8780</code>；或用 NSSM 注册为 Windows 服务实现无窗口与崩溃重启。</li><li>学生机直接解压 <code>BPSP-v2.5-portable.zip</code> 双击即可，无需管理员权限；机房若装还原卡 / 影子系统，必须把 <code>data</code> 目录放到不还原分区或加入穿透 / 排除，否则重启后激活与本机成果会丢失。</li></ul>
+<h3>4. Linux 服务器（systemd + Nginx + HTTPS）</h3>
+<p>后端仅依赖 Python 3.10+ 标准库（含 sqlite3），无需 pip 安装第三方包。简要步骤（逐条详解见 <code>docs/DEPLOY-v2.5.md</code>）：</p>
+<ol><li>上传并解压 <code>BPSP-v2.5-source.zip</code> 到 <code>/opt/bpsp</code>，使 <code>/opt/bpsp/run_bpsp.py</code> 存在。</li><li>前台验证：<code>BPSP_MODE=center BPSP_DATA_DIR=/opt/bpsp/data python3 run_bpsp.py --direct --center --host 0.0.0.0 --port 8780</code>。</li><li>写 <code>/etc/systemd/system/bpsp.service</code>（<code>WorkingDirectory=/opt/bpsp</code>，<code>ExecStart=/usr/bin/python3 /opt/bpsp/run_bpsp.py --direct --center --host 127.0.0.1 --port 8780</code>，<code>Restart=always</code>，可用 <code>Environment=BPSP_PUBLIC_URL=https://域名</code>），然后 <code>systemctl daemon-reload &amp;&amp; systemctl enable --now bpsp</code>。</li><li>Nginx 反代 80/443 到 <code>127.0.0.1:8780</code>，用 certbot 签发 HTTPS 证书。校外访问由学校选择公网域名 + HTTPS、校园 VPN 或受控内网穿透；<strong>本软件不要求、也不会自动部署到任何作者服务器</strong>。</li></ol>
+<h3>5. 数据目录、备份与迁移</h3>
+<ul><li>中心全部数据在 <code>BPSP_DATA_DIR\bpsp.db</code>（含教学库与 <code>sync_students/sync_devices/sync_commands/sync_command_acks/sync_records/sync_exam_sessions</code> 等同步表）。</li><li><strong>备份 = 停服务后复制整个 <code>data</code> 目录</strong>（或用 sqlite3 <code>.backup</code> 热备）；恢复时用备份覆盖 <code>bpsp.db</code> 再启动。</li><li>迁移中心到新机器：复制 <code>data</code> 目录 → 新机以相同 <code>--center --port</code> 启动 → 若 IP / 域名变化，学生在“同步设置”改一次中心地址；名册、成绩、激活码随库迁移。</li><li>v2.5 启动时由 <code>app/migrate_v25.py</code> <strong>幂等自动迁移</strong>：新增 <code>sync_*</code> 表并给六张业务表补 <code>sync_ver/sync_sent_ver</code> 字段，写入 <code>schema_version=2.5.0</code>，不删除既有数据；v2.0–v2.4 数据库可直接沿用。</li></ul>
+<h3>6. 同步机制与数据边界（运维须知）</h3>
+<ul><li>三类 HTTP 入口：<code>/api/sync/dv/*</code>（学生代理↔中心，设备令牌鉴权）、<code>/api/sync/admin/*</code>（教师 / 管理员，登录会话 + 教师写白名单）、<code>/api/sync/local/*</code>（学生浏览器↔本机，<code>state/activate</code> 免登录以破解全新机激活死结）。</li><li>学生机用 Outbox + SQLite 触发器增量上报；中心按 <code>event_id</code> 与 <code>(student_uuid,record_key)</code> 双重幂等去重；命令用单调序号 <code>seq</code> + <code>command_id</code> + 本地 <code>sync_applied</code> 去重，执行后回 ACK；设备令牌可吊销。</li><li><strong>中心不整库合并学生 SQLite</strong>，只汇聚 <code>sync_*</code> 成果事件与成绩；学生柜面明细保留在各自本机库。本版面向机房固定机位，<strong>同一账号暂不支持跨机漫游柜面明细</strong>，成绩与成果统一汇总到中心。</li><li>在线时 5 秒轮询、设备 90 秒心跳窗口；考试以中心截止时间 + 本机时钟偏移校准，到点断网也本地强收。</li></ul>
+<h3>7. 安全与故障排查</h3>
+<ul><li>教学库为虚构数据；若上公网，必须 HTTPS、强教师密码、限制来源或走 VPN / 校园认证、课后关闭临时穿透、定期备份与升级；勿把含真实个人信息的库暴露公网。</li><li>常见问题：学生连不上先查中心是否启动、地址是否为教师机局域网 IP（不能是 <code>127.0.0.1</code>）、防火墙 / 安全组是否放行 8780、两机是否同网段；成绩未汇总查学生“待上报”是否为 0、账号是否与名册一致、还原卡是否清空 <code>data</code>；端口占用换 <code>--port</code> 并同步防火墙与学生地址。完整 FAQ 见部署方案第 7 节。</li></ul>
 </main></div>
 <div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
 </body></html>

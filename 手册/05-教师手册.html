@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>教师操作手册 · BPSP v2.4.0</title>
+<title>教师操作手册 · BPSP v2.5.0</title>
 <style>
 :root{--brand:#be123c;}
 *{box-sizing:border-box}
@@ -41,17 +41,17 @@ strong{color:#0f172a}
 @media print{nav.toc,.totop{display:none}body{background:#fff}main{box-shadow:none;margin:0;padding:0 10px}.cover{border-radius:0}table,blockquote,pre{page-break-inside:avoid}}
 </style></head>
 <body><div class="layout">
-<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.4.0</div>
+<nav class="toc"><div class="brand">BPSP 实训平台<br/>操作手册 v2.5.0</div>
 <div class="ver">教师</div>
 <a href="index.html">📚 返回手册总目录</a>
-<a href="#sec1">第一章　教师角色定位与 v2.4 教学总流程</a><a href="#sec2">第二章　登录、界面与教师硬隔离</a><a href="#sec3">第三章　课前准备</a><a href="#sec4">第四章　四条布置通道标准操作流程（SOP）</a><a href="#sec5">第五章　P0 新业务办理监控（只读）</a><a href="#sec6">第六章　学情评价、成绩册与报告</a><a href="#sec7">第七章　课堂批量演示与日终收尾</a><a href="#sec8">第八章　各业务监控页只读范围速查</a><a href="#sec9">第九章　常见问题（教师）</a><a href="#sec10">附录 A　E31–E36 任务与教学三件套映射</a><a href="#sec11">附录 B　账号与数据</a>
+<a href="#sec1">第一章　教师角色定位与 v2.4 教学总流程</a><a href="#sec2">第二章　登录、界面与教师硬隔离</a><a href="#sec3">第三章　课前准备</a><a href="#sec4">第四章　四条布置通道标准操作流程（SOP）</a><a href="#sec5">第五章　P0 新业务办理监控（只读）</a><a href="#sec6">第六章　学情评价、成绩册与报告</a><a href="#sec7">第七章　课堂批量演示与日终收尾</a><a href="#sec8">第八章　各业务监控页只读范围速查</a><a href="#sec9">第九章　常见问题（教师）</a><a href="#sec10">附录 A　E31–E36 任务与教学三件套映射</a><a href="#sec11">附录 B　账号与数据</a><a href="#sec12">v2.5 多机管控中心：批量建号、营业强控、统一考试与成绩汇聚</a>
 </nav>
 <main>
 <section class="cover">
-<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.4.0 · 2026-12-30</div>
+<div class="kicker">BANK PRACTICE SIMULATION PLATFORM · v2.5.0 · 2026-12-31</div>
 <h1>教师操作手册</h1>
-<div class="sub">四通道布置 SOP、考试增强、P0 监控、学情评价与课堂演示</div>
-<div class="meta"><span>适用身份：教师</span><span>演示账号：teacher / Teach@123</span><span>版本：v2.4.0</span><span>日期：2026-12-30</span></div>
+<div class="sub">多机管控中心：批量建号/营业强控/统一考试强收/布置下发/汇聚成绩册，以及四通道 SOP 与学情评价</div>
+<div class="meta"><span>适用身份：教师</span><span>演示账号：teacher / Teach@123</span><span>版本：v2.5.0</span><span>日期：2026-12-31</span></div>
 </section>
 <h2 id="sec1">第一章　教师角色定位与 v2.4 教学总流程</h2>
 <p>教师账号 <code>teacher / Teach@123</code> 在 BPSP 中定位为“<strong>教学组织 + 学情评价 + 只读业务监控 + 受控课堂批量演示</strong>”。v2.4 在 v2.3 教师硬隔离基础上，新增七项 P0 柜面业务的教学三件套（任务自动评分 + 情景实训 + 学习章节）、48 道新题、12 个新情景、第 17–26 章、第 6 个开课包，以及题库/整卷/线下考试/主观题批阅等考试增强能力。</p>
@@ -115,6 +115,40 @@ strong{color:#0f172a}
 <table><thead><tr><th>任务</th><th>名称</th><th>主角色</th><th>关键业务步骤</th><th>配套情景</th><th>章节</th></tr></thead><tbody><tr><td>E31</td><td>存款证明与存款新品种（证明/通知协定/大额存单/提前支取/继承）</td><td>柜员</td><td>CERT_OPEN/RETURN、NCD_OPEN/NOTIFY/WD、AGREE_SIGN/TERM、EWD_WD</td><td>SC-CERT、SC-NOTICE-CD、SC-INHERIT</td><td>17</td></tr><tr><td>E32</td><td>信用卡分期·争议·调额</td><td>柜员</td><td>CC_INSTALL/PAY/DISPUTE/RESOLVE/LIMIT/APPROVE</td><td>SC-CREDIT-DISPUTE</td><td>18</td></tr><tr><td>E33</td><td>便民缴费与投诉工单</td><td>柜员</td><td>BILLER_CREATE/PAY、CMP_REGISTER/ASSIGN/HANDLE/VISIT</td><td>SC-BILLER、SC-COMPLAINT</td><td>19</td></tr><tr><td>E34</td><td>账户信息变更与销户（含对公预览）</td><td>柜员/会计</td><td>ACCT_INFO/AUDIT、CLOSE_APPLY/SETTLE/CLOSE</td><td>SC-CORP-ACCT</td><td>20</td></tr><tr><td>E35</td><td>信贷担保进阶（按揭/提前还款/保函承诺，v2.5 预览）</td><td>客户经理</td><td>情景+章节</td><td>SC-MORTGAGE、SC-GUARANTEE</td><td>21、22</td></tr><tr><td>E36</td><td>外汇理财与对公中台拓展（v3.0 预览）</td><td>客户经理</td><td>情景+章节</td><td>SC-FX、SC-WEALTH、SC-CASH-POOL</td><td>23–26</td></tr></tbody></table>
 <h2 id="sec11">附录 B　账号与数据</h2>
 <ul><li>教师 <code>teacher / Teach@123</code>；管理员 <code>admin / Admin@123</code>；岗位与学生密码均为 <code>Bank@123</code>；银行卡交易密码 <code>111111</code>。</li><li>数据：EXE 同目录 <code>data\bpsp.db</code>，班级库 <code>data\tenants\</code>，日志 <code>data\启动日志.txt</code>；升级保留 <code>data</code>，首启自动幂等迁移（任务/题/情景/章节只增不删，不覆盖教师修改）。</li><li>备份：先停止服务，再整体复制 <code>data</code>；恢复出厂：停服务后将 <code>data</code> 改名，重启生成干净库。</li></ul>
+<hr/>
+<h2 id="sec12">v2.5 多机管控中心：批量建号、营业强控、统一考试与成绩汇聚</h2>
+<blockquote>本章为 v2.5 新增，是机房多机上课的教师主操作台。把教师机 EXE 以 <code>--center --port 8780</code> 启动（或在学校服务器运行中心模式）后，教师用浏览器登录，在左侧菜单底部打开 <strong>“🛰 多机管控中心（v2.5）”</strong>。完整部署步骤、防火墙、服务器与校外访问见随包 <strong><code>docs/DEPLOY-v2.5.md</code>《多机同步与部署方案 v2.5》</strong>。</blockquote>
+<h3>1. 六个标签页与首页总览</h3>
+<p>管控中心共六页：<strong>① 总览·营业强控、② 学生名册·批量建号、③ 设备·命令到达、④ 统一考试、⑤ 布置·学习·通知、⑥ 汇聚成绩册</strong>。</p>
+<p>首页顶部蓝色说明条下方是 <strong>班级激活码</strong> 与 <strong>学生机接入地址</strong>：</p>
+<ul><li><strong>激活码</strong>：8 位，学生机首次激活时必须填写；可“复制激活码”，怀疑泄露可“重置激活码”（旧码立即失效，已激活设备不受影响）。</li><li><strong>中心地址</strong>：学生机要填写的教师机 / 服务器地址，形如 <code>http://192.168.0.194:8780</code>；若设置了公网地址 <code>BPSP_PUBLIC_URL</code>（域名 / HTTPS），首页优先显示它。</li><li>六张统计卡：<strong>名册学生数、在线设备数（在线 / 总数）、汇聚成果条数、已发命令数、进行中考试数、当前营业状态</strong>。设备 90 秒内心跳算在线。</li></ul>
+<h3>2. 批量建号与学生名册（初始密码统一 12345678）</h3>
+<p>进入 <strong>② 学生名册·批量建号</strong>：</p>
+<ol><li>填 <strong>班级名称</strong>（如 <code>计科2601</code>）与 <strong>统一初始密码</strong>（默认 <code>12345678</code>）。</li><li>在大文本框粘贴名单，<strong>每行一个学生</strong>，支持三种格式，可直接从 Excel 两列复制：</li></ol>
+<table><thead><tr><th>粘贴格式</th><th>示例</th><th>生成的登录账号</th></tr></thead><tbody><tr><td><code>学号,姓名</code>（推荐）</td><td><code>2026001,张三</code></td><td>学号 <code>2026001</code></td></tr><tr><td>仅一列姓名</td><td><code>王小明</code></td><td>姓名 <code>王小明</code>（账号即姓名）</td></tr><tr><td><code>学号,姓名,单独密码</code></td><td><code>2026003,赵六,abc999</code></td><td>学号；第三列省略时用统一初始密码</td></tr></tbody></table>
+<p>分隔符支持英文 / 中文逗号、Tab、空格。点 <strong>批量导入 / 更新</strong>：已存在账号只更新姓名与班级，<strong>不会重复建号、不会删除成绩</strong>。</p>
+<ol><li>也可用 <strong>单个添加</strong>；名册表显示账号、姓名、班级、设备数、在线状态、成果数、最后心跳，每行可 <strong>重置密码</strong> 或 <strong>删除</strong>。</li></ol>
+<blockquote>建号后，学生在自己电脑的登录页“学生机首次使用”里，用 <strong>相同学号 / 姓名 + 初始密码 12345678 + 激活码 + 中心地址</strong> 完成一次激活，即可登录（详见学生手册 v2.5 章节）。</blockquote>
+<h3>3. 营业强控：开门、立即关门、日终结账</h3>
+<p>在 <strong>① 总览</strong> 下方“营业强控”区选择 <strong>营业日期</strong> 与 <strong>生效班级</strong>（<code>ALL</code> 为全班），然后：</p>
+<ul><li><strong>✅ 开门营业</strong>：下发 <code>OPEN</code>，学生机约 5 秒内变为“营业中”，可办理柜面业务。</li><li><strong>⛔ 立即关门</strong>：下发 <code>CLOSE</code>，学生机营业横幅立即变红，<strong>下一笔存、取、转等柜面交易被系统硬拦截</strong>，提示“未开门 / 已结账，不能办理”。</li><li><strong>🔒 日终结账</strong>：下发 <code>DAYEND</code>，锁定当日柜面交易，等待下一次开门。</li></ul>
+<p>说明文字会显示“当前中心状态：营业中 / 已关门（操作教师与时间）”。关门 / 日终<strong>不影响</strong>已下发的学习、作业与考试，统一考试到点仍会自动收卷。命令带版本序号，学生机只接受更新的营业状态，延迟的旧命令不会把新状态覆盖回去。</p>
+<h3>4. 布置任务、学习、测验、情景、开课包与通知</h3>
+<p>进入 <strong>⑤ 布置·学习·通知</strong>：</p>
+<ol><li>在“布置任务 / 学习 / 测验 / 情景 / 开课包”表单选择 <strong>类型</strong>，填写 <strong>标题（必填）、关联编号（可选，如 E31 / 第17章 / Q…）、要求说明、截止时间（可选）、生效班级</strong>。</li><li>点 <strong>发布到学生机</strong>。类型对应：实训任务 <code>TASK</code>、学习 <code>LEARN</code>、测验 <code>QUIZ</code>、情景 <code>SCENARIO</code>、开课包 <code>PACK</code>；下方“发课堂通知”用于 <code>NOTICE</code> 文字通知。</li><li>在线学生机约 5 秒收到并出现在“我的同步中心 → 教师布置 / 作业”；离线学生机在下次联网时自动补收。</li></ol>
+<h3>5. 统一考试与强制收卷</h3>
+<p>进入 <strong>④ 统一考试</strong>：</p>
+<ol><li><strong>统一开考</strong>：在“选择试卷”中选题库 / 测验（题目已含答案，开考时只把题目快照下发给学生，<strong>不会下发正确答案</strong>），也可使用已含题目的测验；填写 <strong>考试标题、限时（分钟）、生效班级</strong>，点 <strong>🚀 统一开考</strong>。</li><li>学生机“我的同步中心”出现考试卡片与倒计时，点 <strong>进入考试</strong> 作答；单选 / 多选 / 判断答案自动暂存，可提前交卷。</li><li><strong>到点自动收卷</strong>：以中心截止时间 + 学生机时钟校准为准，<strong>即使学生机断网，也会在本机到点强制交卷并自动判客观题</strong>。</li><li><strong>立即强制收卷</strong>：在“考试场次与强制收卷”表对“进行中”场次点 <strong>立即强制收卷</strong>，指令约 5 秒内到达在线学生机并收卷；场次状态变为 <code>FORCED / CLOSED</code>。</li><li>场次表显示班级、开始 / 截止时间、时长、状态与提交情况。含主观题时，最终成绩以教师在成绩册批阅为准。</li></ol>
+<h3>6. 汇聚成绩册、批阅调分与导出</h3>
+<p>进入 <strong>⑥ 汇聚成绩册</strong>：</p>
+<ul><li>顶部可按 <strong>班级</strong> 筛选，点 <strong>刷新</strong> 拉取最新汇聚；<strong>导出 CSV（Excel 可开）</strong> 为带 BOM 的 UTF-8，中文不乱码。</li><li>统计卡：<strong>名册人数、已上报、已评总评、平均总评、及格率</strong>。</li><li>成绩表以 <strong>班级名册为基准</strong>：即使某学生尚未提交，也会列出（总评为“—”，便于催交）。列含 <strong>任务 30%、测验 30%、情景 25%、考勤 15%</strong> 四个组件分、<strong>总评、等级、记录数、最后同步、批阅</strong>。</li><li>某组件缺成绩时，按“已有组件的权重”<strong>归一化</strong>计算总评（例如只有任务与测验，则按 30:30 归一）。等级：≥90 优秀、≥80 良好、≥70 中等、≥60 及格、其余不及格。</li><li>点每行 <strong>批阅 / 调分</strong>，可写分数与评语；提交后通过 <code>GRADE_PUSH</code> 自动回写到该生“我的成绩与批阅”。</li></ul>
+<h3>7. 设备与命令到达（ACK）</h3>
+<p>进入 <strong>③ 设备·命令到达</strong>：</p>
+<ul><li>上半部分 <strong>学生设备</strong>：学生、设备名、IP、版本、本机营业态、最后心跳、在线状态、<strong>吊销</strong> 按钮。学生转班、设备丢失或机房调整时可吊销其接入令牌，该设备立即无法再向中心收发。</li><li>下半部分 <strong>命令 / 布置到达情况</strong>：每条命令显示序号、类型（<code>OPEN/CLOSE/DAYEND/EXAM_START/EXAM_FORCE_SUBMIT/*_PUBLISH/GRADE_PUSH</code> 等）、标题、班级、下发时间、有效期、<strong>ACK（已成功应用的学生机数）</strong> 与状态。教师可据此判断“关门 / 考试 / 布置”是否真正到达每台学生机。</li></ul>
+<h3>8. 教师机一键开中心（机房局域网）</h3>
+<ol><li>解压 <code>BPSP-v2.5-portable.zip</code>，给 EXE 建桌面快捷方式，在“目标”末尾空格追加 <code>--center --port 8780</code>。</li><li>双击启动，窗口打印 <strong>局域网地址</strong> 与 <strong>激活码</strong>；首次防火墙提示勾选“专用网络”并允许；必要时管理员执行：</li></ol>
+<pre><code>   netsh advfirewall firewall add rule name=&quot;BPSP Center 8780&quot; dir=in action=allow protocol=TCP localport=8780</code></pre>
+<ol><li>用 <code>ipconfig</code> 查教师机 IPv4（如 <code>192.168.0.194</code>），学生机激活时填 <code>http://该IP:8780</code>。建议给教师机固定内网 IP。</li><li>教师日常既可以在教师机 EXE 的浏览器里管控，也可以在自己办公电脑浏览器打开同一中心地址管控，数据完全相同。</li></ol>
 </main></div>
 <div class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</div>
 </body></html>

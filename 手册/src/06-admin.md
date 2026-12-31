@@ -209,3 +209,68 @@ python -m PyInstaller "BPSP-v2.4-portable.spec" --noconfirm
 - 评分：`task_assignments`（含 `is_focus`）、`task_step_logs`、`auto_score/score_details`；主观题批阅与终评回写任务步骤。
 - 业务码：CERT 存款证明、NCD 通知/协定/大额存单、CREDIT 信用卡、BILLER 缴费、COMPLAINT 投诉、ACCT 变更销户、EWD 提前支取。
 - 常用科目：`201101` 活期储蓄存款、`201104` 定期存款、`2021` 代理业务负债、`6021` 手续费收入、`6511` 利息支出。
+
+
+---
+
+## v2.5 三种运行模式、部署运维与数据边界（管理员）
+
+> 本章面向系统管理员 / 机房管理员。完整图文与 Linux/Nginx/HTTPS 配置见随包 **`docs/DEPLOY-v2.5.md`《多机同步与部署方案 v2.5》**。
+
+### 1. 一套代码三种模式
+
+| 模式 | 启动 | 监听 | 数据库 | 用途 |
+| --- | --- | --- | --- | --- |
+| 单机 `standalone` | 双击 EXE / `python run_bpsp.py` | `127.0.0.1:8776`（占用自动顺延） | 本机 `data\bpsp.db` | 单机练习、演示（等同 v2.4） |
+| 中心 `center` | 加 `--center --port 8780` | 中心建议 `0.0.0.0:8780` | 中心库（名册 / 命令 / 汇聚成绩） | 教师机或学校服务器 |
+| 学生 `student` | 加 `--student`（或默认） | `127.0.0.1:8776` | 学生本机库（可离线） | 每台学生机 |
+
+### 2. 命令行参数与环境变量
+
+| 参数 | 环境变量 | 说明 |
+| --- | --- | --- |
+| `--center/--student/--standalone` | `BPSP_MODE` | 切换运行模式 |
+| `--host` | `BPSP_HOST` | 监听地址；中心局域网 / 服务器用 `0.0.0.0`，仅本机用 `127.0.0.1` |
+| `--port` | `BPSP_PORT` | 端口；中心建议固定 `8780` |
+| `--center-url` | `BPSP_CENTER_URL` | 学生机中心地址，如 `http://192.168.0.194:8780` |
+| `--class-code` | `BPSP_CLASS_CODE` | 预置班级激活码 |
+| `--student-no` | `BPSP_STUDENT_NO` | 预置学号 / 账号 |
+| `--device-name` | `BPSP_DEVICE_NAME` | 预置本机名称 |
+| —— | `BPSP_DATA_DIR` | **数据目录**（数据库、`bpsp_config.json`、日志），服务器建议显式指定 |
+| —— | `BPSP_PUBLIC_URL` | 中心对外正式地址（域名 / HTTPS），显示在教师首页 |
+
+优先级：命令行参数 ＞ 环境变量 ＞ `data\bpsp_config.json` 配置文件。学生机激活后，中心地址与设备令牌保存在 `data\bpsp_config.json`。
+
+### 3. Windows 部署与开机自启
+
+- **教师机 / 机房专用机**：EXE 快捷方式目标追加 `--center --port 8780`；防火墙放行 TCP 8780（专用网络）；固定内网 IP。
+- **长期运行的 Windows 服务器**：用“任务计划程序”创建“计算机启动时 / 不管用户是否登录都运行”的任务，程序填 EXE、参数填 `--center --port 8780`；或用 NSSM 注册为 Windows 服务实现无窗口与崩溃重启。
+- 学生机直接解压 `BPSP-v2.5-portable.zip` 双击即可，无需管理员权限；机房若装还原卡 / 影子系统，必须把 `data` 目录放到不还原分区或加入穿透 / 排除，否则重启后激活与本机成果会丢失。
+
+### 4. Linux 服务器（systemd + Nginx + HTTPS）
+
+后端仅依赖 Python 3.10+ 标准库（含 sqlite3），无需 pip 安装第三方包。简要步骤（逐条详解见 `docs/DEPLOY-v2.5.md`）：
+
+1. 上传并解压 `BPSP-v2.5-source.zip` 到 `/opt/bpsp`，使 `/opt/bpsp/run_bpsp.py` 存在。
+2. 前台验证：`BPSP_MODE=center BPSP_DATA_DIR=/opt/bpsp/data python3 run_bpsp.py --direct --center --host 0.0.0.0 --port 8780`。
+3. 写 `/etc/systemd/system/bpsp.service`（`WorkingDirectory=/opt/bpsp`，`ExecStart=/usr/bin/python3 /opt/bpsp/run_bpsp.py --direct --center --host 127.0.0.1 --port 8780`，`Restart=always`，可用 `Environment=BPSP_PUBLIC_URL=https://域名`），然后 `systemctl daemon-reload && systemctl enable --now bpsp`。
+4. Nginx 反代 80/443 到 `127.0.0.1:8780`，用 certbot 签发 HTTPS 证书。校外访问由学校选择公网域名 + HTTPS、校园 VPN 或受控内网穿透；**本软件不要求、也不会自动部署到任何作者服务器**。
+
+### 5. 数据目录、备份与迁移
+
+- 中心全部数据在 `BPSP_DATA_DIR\bpsp.db`（含教学库与 `sync_students/sync_devices/sync_commands/sync_command_acks/sync_records/sync_exam_sessions` 等同步表）。
+- **备份 = 停服务后复制整个 `data` 目录**（或用 sqlite3 `.backup` 热备）；恢复时用备份覆盖 `bpsp.db` 再启动。
+- 迁移中心到新机器：复制 `data` 目录 → 新机以相同 `--center --port` 启动 → 若 IP / 域名变化，学生在“同步设置”改一次中心地址；名册、成绩、激活码随库迁移。
+- v2.5 启动时由 `app/migrate_v25.py` **幂等自动迁移**：新增 `sync_*` 表并给六张业务表补 `sync_ver/sync_sent_ver` 字段，写入 `schema_version=2.5.0`，不删除既有数据；v2.0–v2.4 数据库可直接沿用。
+
+### 6. 同步机制与数据边界（运维须知）
+
+- 三类 HTTP 入口：`/api/sync/dv/*`（学生代理↔中心，设备令牌鉴权）、`/api/sync/admin/*`（教师 / 管理员，登录会话 + 教师写白名单）、`/api/sync/local/*`（学生浏览器↔本机，`state/activate` 免登录以破解全新机激活死结）。
+- 学生机用 Outbox + SQLite 触发器增量上报；中心按 `event_id` 与 `(student_uuid,record_key)` 双重幂等去重；命令用单调序号 `seq` + `command_id` + 本地 `sync_applied` 去重，执行后回 ACK；设备令牌可吊销。
+- **中心不整库合并学生 SQLite**，只汇聚 `sync_*` 成果事件与成绩；学生柜面明细保留在各自本机库。本版面向机房固定机位，**同一账号暂不支持跨机漫游柜面明细**，成绩与成果统一汇总到中心。
+- 在线时 5 秒轮询、设备 90 秒心跳窗口；考试以中心截止时间 + 本机时钟偏移校准，到点断网也本地强收。
+
+### 7. 安全与故障排查
+
+- 教学库为虚构数据；若上公网，必须 HTTPS、强教师密码、限制来源或走 VPN / 校园认证、课后关闭临时穿透、定期备份与升级；勿把含真实个人信息的库暴露公网。
+- 常见问题：学生连不上先查中心是否启动、地址是否为教师机局域网 IP（不能是 `127.0.0.1`）、防火墙 / 安全组是否放行 8780、两机是否同网段；成绩未汇总查学生“待上报”是否为 0、账号是否与名册一致、还原卡是否清空 `data`；端口占用换 `--port` 并同步防火墙与学生地址。完整 FAQ 见部署方案第 7 节。

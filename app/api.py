@@ -63,6 +63,8 @@ _TEACHER_WRITE_ALLOW = [
     r'^/api/v18/panorama/view$',
     # —— v2.4 题库与考试增强（教师教学写：题库文件解析 / 整卷存档 / 线下录分 / 主观题批阅 / 考试设置）——
     r'^/api/v24/quiz/parse-file$', r'^/api/v24/exam/',
+    # —— v2.5 多机同步与教学强管控（教师管控中心 + 学生机本机同步向导/考试）——
+    r'^/api/sync/admin/', r'^/api/sync/local/',
 ]
 _TEACHER_WRITE_ALLOW_RX = [re.compile(p) for p in _TEACHER_WRITE_ALLOW]
 _TEACHER_BLOCK_MSG = (
@@ -88,6 +90,10 @@ def teacher_write_guard(method, path, user):
 
 
 def dispatch(conn, method, path, query, body, ip, token):
+    # v2.5 学生机设备同步 API：使用 device_token 独立鉴权，不走用户会话
+    if path.startswith('/api/sync/dv/'):
+        from . import sync_center
+        return sync_center.device_dispatch(conn, method, path, query, body, ip, token)
     for m, rx, fn in ROUTES:
         if m != method:
             continue
@@ -95,7 +101,10 @@ def dispatch(conn, method, path, query, body, ip, token):
         if not mt:
             continue
         user = None
-        if path not in ('/api/login', '/api/tenants/public', '/api/ping'):
+        # v2.5 学生机首次激活向导：设备级接口，凭激活码+学生密码鉴权，允许未登录访问
+        public_paths = ('/api/login', '/api/tenants/public', '/api/ping',
+                        '/api/sync/local/state', '/api/sync/local/activate')
+        if path not in public_paths:
             user = get_user(token)
             if not user:
                 raise BizError('登录已失效，请重新登录', 'UNAUTHENTICATED', 401)
@@ -1754,3 +1763,12 @@ _v20.register(ROUTES)
 
 # v2.4 P0 柜面新业务中心（存款证明/存款新品种/信用卡/缴费/投诉/账户/提前支取）
 p0_v24.register(ROUTES)
+
+# v2.5 多机同步 + 教学强管控
+# - /api/sync/admin/* 教师管控中心（登录会话 + 教师白名单）
+# - /api/sync/local/* 学生机本机同步向导/布置/考试（登录会话）
+# - /api/sync/dv/*    学生代理↔中心设备 API（device_token，在 dispatch 最前面拦截，不在此注册）
+from . import sync_center as _sync_center  # noqa: E402
+from . import sync_agent as _sync_agent  # noqa: E402
+_sync_center.register_admin_routes(route)
+_sync_agent.register_local_routes(route)
