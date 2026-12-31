@@ -39,6 +39,30 @@ v2.5 把原来“一台电脑一份数据库”的单机软件，升级成 **一
 
 ---
 
+## 0.5 发行版下载哪个包？哪些放服务器、哪些放学生机（先看这张表）
+
+GitHub Releases（<https://github.com/460275097/bpsp-bank-training-system/releases/latest>）的 v2.5.0 提供 4 个文件：
+
+| 文件 | 放在哪台机器 | 用途 |
+| --- | --- | --- |
+| **BPSP-v2.5-server.zip** | **教师机 / 学校服务器（中心端，只放 1 份）** | 服务器端部署包：可运行的完整源代码 + `deploy/` 一键脚本（Windows `.bat`、Linux `.sh`、systemd 服务模板、Nginx 反代示例）+ 部署文档与六册手册。装了 Python 3.10+ 的 Windows 或任意 Linux 服务器用它 |
+| **BPSP-v2.5-portable.zip** | **每台学生机各 1 份**；也可给不想装 Python 的教师机 / Windows 服务器当中心 | 免安装完整便携包，解压双击 EXE 即用；教师机 / 服务器在快捷方式目标后加 `--center --port 8780` 即成为中心 |
+| BPSP-v2.5-portable.exe | 任意 Windows 电脑 | 单文件主程序（约 12 MB），便于单独拷贝；手册与文档在 zip 内 |
+| BPSP-v2.5-source.zip | 信息中心 / 二次开发留存 | v2.5 全部源代码冻结快照（与 server 包同一套源码，server 包额外按部署目录组织并附一键脚本） |
+
+**一句话分工：**
+
+- **中心端（教师机或学校服务器，全班只部署 1 个中心库）**：
+  - Linux 服务器 / 装了 Python 的 Windows → 用 `BPSP-v2.5-server.zip`，按包内 `deploy/服务器部署说明-先读我.md` 启动（Windows 双击 `deploy\start-center-windows.bat`；Linux 执行 `bash deploy/start-center-linux.sh`，长期运行用 `deploy/bpsp-center.service`）。
+  - 不想装 Python 的 Windows 教师机 / 服务器 → 用 `BPSP-v2.5-portable.zip` 里的 EXE，快捷方式加 `--center --port 8780`（见第 1、2 节）。
+  - 中心端运行后生成的 **`data/bpsp.db` 是全班名册、命令、汇聚成绩所在，只在中心机保留并定期备份**（见 2.2）。
+- **学生端（每台学生机各 1 份）**：用 `BPSP-v2.5-portable.zip`（或 exe），**不要**加 `--center`，也**不需要** server.zip。学生机各自的 `data/` 是本机离线库，可断网做题，联网后自动上报。
+- **教师的两种管控入口都支持，但同一班级同一时间只连一个中心库**：机房上课可在教师机用 EXE 开中心并在本机管控；中心部署到服务器后，教师在教师机用**浏览器**打开 `http://服务器IP:8780`（或学校域名 / HTTPS）登录 `teacher` 即可管控，无需再在教师机另开一个中心，避免两个中心库数据分裂。
+
+> 信息中心手动部署时，服务器端**最小文件集合**为：`run_bpsp.py`、`app/`（全部 `.py` 与 `.csv`）、`web/`（全部静态文件）、`portable_seed/`、`deploy/`、`docs/`；首次启动自动生成 `data/`。`手册/`、`README.md` 仅为文档，不影响服务运行。
+
+---
+
 ## 1. 最常见场景：机房局域网，教师机 EXE 当中心（零服务器）
 
 适合一间机房、教师机和学生机在同一局域网（同一个路由器 / 网段）。

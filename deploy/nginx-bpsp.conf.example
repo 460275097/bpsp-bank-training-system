@@ -1,0 +1,22 @@
+# BPSP v2.5 中心服务 Nginx 反向代理示例
+# 用法：复制到 /etc/nginx/conf.d/bpsp.conf 或 /etc/nginx/sites-available/bpsp 后软链到 sites-enabled，
+#       把 server_name 改成你的域名或服务器 IP，nginx -t 测试后 systemctl reload nginx。
+# HTTPS：配置好域名解析后执行 sudo certbot --nginx -d bpsp.example.com 自动加 443 与证书。
+
+server {
+    listen 80;
+    server_name bpsp.example.com;   # TODO: 改成实际域名或服务器 IP
+
+    client_max_body_size 64m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8780;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For  $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+}

@@ -62,22 +62,32 @@
 
 ### 方式一：下载成品（推荐给师生，免安装 Python）
 
-到本仓库 **Releases** 下载：
+到本仓库 **Releases**（<https://github.com/460275097/bpsp-bank-training-system/releases/latest>）下载 v2.5.0，共 4 个文件：
 
-- `BPSP-v2.5-portable.zip`：解压后双击其中的 EXE 即可（推荐，附“使用说明.txt”、手册目录与“停止后台服务.bat”）；
-- `BPSP-v2.5-portable.exe`：单文件版，双击运行；
-- `BPSP-v2.5-source.zip`：v2.5 交付时的源码冻结快照。
-- 历史版本 v2.4.x / v2.3.0 / v2.2.0 / v2.1.0 见对应 Release（附件名前缀 `BPSP-v2.4-`、`BPSP-v2.3-`、`BPSP-v2.2-`、`BPSP-v2.1-`）。
+- **`BPSP-v2.5-server.zip`（服务器端部署包，放教师机 / 学校服务器）**：可运行完整源码 + `deploy/` 一键脚本（Windows `.bat`、Linux `.sh`、systemd 服务模板、Nginx 反代示例、中文《服务器部署说明-先读我》）+ 部署文档与六册手册；装了 Python 3.10+ 的 Windows 或 Linux 服务器用它开“中心”。
+- **`BPSP-v2.5-portable.zip`（学生机 / 免安装，推荐师生下载）**：解压后双击其中的 EXE 即可，附“使用说明.txt”、`deploy/` 服务器脚本、手册目录与“停止后台服务.bat”；教师机 / Windows 服务器不想装 Python 时，也用它的 EXE 加 `--center --port 8780` 当中心。
+- `BPSP-v2.5-portable.exe`：单文件版，双击运行（约 12 MB）。
+- `BPSP-v2.5-source.zip`：v2.5 全部源代码冻结快照（含 `app/`、`web/`、`deploy/`、`docs/`、`手册/`、种子库与打包配置），供信息中心与二次开发留存。
+- 历史版本 v2.3.0 / v2.2.0 / v2.1.0 见对应 Release（v2.4 教学内容已全部包含在 v2.5 中，未单独发安装包）。
+
+**哪些放服务器、哪些放学生机（一句话分工）：**
+
+| 机器 | 放哪个包 | 运行方式 |
+| --- | --- | --- |
+| 教师机 / 学校服务器（全班只部署 1 个中心库） | Linux 或装了 Python 的 Windows 用 `BPSP-v2.5-server.zip`；不想装 Python 的 Windows 用 `BPSP-v2.5-portable.zip` | server 包：Windows 双击 `deploy\start-center-windows.bat`，Linux 执行 `bash deploy/start-center-linux.sh`（长期用 `deploy/bpsp-center.service`）；EXE：快捷方式目标加 `--center --port 8780` |
+| 每台学生机（各 1 份，可断网做题） | `BPSP-v2.5-portable.zip` 或 exe | 双击默认学生 / 单机模式，首次在登录页填中心地址 + 8 位激活码；**不要**加 `--center`，也不需要 server.zip |
+
+> 中心端的 `data/bpsp.db` 保存全班名册、命令与汇聚成绩，只在中心机保留并定期备份；教师在服务器部署后，用教师机浏览器打开 `http://服务器IP:8780`（或学校域名 / HTTPS）登录 `teacher` 即可管控，同一班级同一时间只连一个中心库，避免数据分裂。
 
 **三种运行模式（同一套程序，靠启动参数 / 环境变量切换）：**
 
 | 用法 | 启动方式 |
 | --- | --- |
 | 单机 / 学生机（默认） | 双击 EXE，或 `python run_bpsp.py` |
-| 教师机 / 服务器开“中心”（机房局域网） | `BPSP-v2.5-portable.exe --center --port 8780`（服务器前台：`python run_bpsp.py --direct --center --host 0.0.0.0 --port 8780`） |
+| 教师机 / 服务器开“中心”（机房局域网） | `BPSP-v2.5-portable.exe --center --port 8780`（服务器源码：`python run_bpsp.py --direct --center --host 0.0.0.0 --port 8780`，或用 `deploy/` 脚本） |
 | 学生机预置中心地址 | `BPSP-v2.5-portable.exe --student --center-url http://教师IP:8780 --class-code 激活码`（也可首次在网页激活向导手填） |
 
-完整的教师机 / Windows 服务器 / Linux + Nginx + HTTPS / 校外 VPN 部署、防火墙、备份与排错，见 **[docs/DEPLOY-v2.5.md —— 《多机同步与部署方案 v2.5》](docs/DEPLOY-v2.5.md)**。
+完整的教师机 / Windows 服务器 / Linux + Nginx + HTTPS / 校外 VPN 部署、防火墙、备份与排错，见 **[docs/DEPLOY-v2.5.md —— 《多机同步与部署方案 v2.5》](docs/DEPLOY-v2.5.md)** 与服务器包内 **[deploy/服务器部署说明-先读我.md](deploy/服务器部署说明-先读我.md)**。
 
 启动后会自动打开浏览器；**黑色服务窗口使用期间不要关闭**（服务器建议用任务计划 / NSSM / systemd 常驻，见部署方案）。端口被占用时自动顺延，实际地址以启动窗口显示为准。首次运行自动在数据目录初始化数据库；从旧版升级时首启会**幂等自动迁移**（v2.5 新增 `sync_*` 同步表并给业务表补同步版本字段，不删除既有教学数据与学生进度），直接用新版 EXE / 压缩包替换即可，v2.0–v2.4 的数据库可直接沿用。
 

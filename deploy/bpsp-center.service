@@ -1,0 +1,20 @@
+[Unit]
+Description=BPSP Banking Practice Simulation Platform - Center (v2.5)
+After=network.target
+
+[Service]
+Type=simple
+# 建议新建专用用户：sudo useradd -r -s /usr/sbin/nologin bpsp
+User=bpsp
+Group=bpsp
+WorkingDirectory=/opt/bpsp
+Environment=BPSP_MODE=center
+Environment=BPSP_DATA_DIR=/opt/bpsp/data
+# 有域名 + HTTPS 时填写正式地址，教师管控首页会优先显示它；纯局域网可删除本行
+Environment=BPSP_PUBLIC_URL=https://bpsp.example.com
+ExecStart=/usr/bin/python3 /opt/bpsp/run_bpsp.py --direct --center --host 127.0.0.1 --port 8780
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
